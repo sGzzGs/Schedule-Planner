@@ -588,23 +588,26 @@ function compSincronizarAbaMae() {
 
       CompState.alunosPorTurma[novaTurma] = [...CompState.alunos];
 
-      // Salva imediatamente no banco persistente
-      bancoTurmas[novaTurma] = {
-        alunos: [...CompState.alunos],
-        ordemFisicaAlunos: [...(CompState.ordemFisicaAlunos || CompState.alunos)],
-        subViewDiario: CompState.subViewDiario || 'compensacao',
-        faltasPorAluno: { ...CompState.faltasPorAluno },
-        overrides: { ...CompState.overrides },
-        observacoesPorDia: { ...CompState.observacoesPorDia },
-        manualFlagAlunos: { ...(CompState.manualFlagAlunos || {}) },
-        evadidosPorAluno: { ...(CompState.evadidosPorAluno || {}) },
-        coordenacao: { ...CompState.coordenacao },
-        coordenacaoPorAluno: { ...(CompState.coordenacaoPorAluno || {}) },
-        conteudoProgramaticoPorDia: { ...(CompState.conteudoProgramaticoPorDia || {}) },
-        ultimasFaltasImpressas: { ...(CompState.ultimasFaltasImpressas || {}) },
-        _atualizadoEm: new Date().toISOString()
-      };
-      salvarBancoTurmas(bancoTurmas);
+      // Salva imediatamente no banco persistente (evita gravar códigos parciais enquanto o usuário digita)
+      const isTypingCodigoTurma = (typeof document !== 'undefined' && document.activeElement?.id === 'codigoTurma');
+      if (!isTypingCodigoTurma) {
+        bancoTurmas[novaTurma] = {
+          alunos: [...CompState.alunos],
+          ordemFisicaAlunos: [...(CompState.ordemFisicaAlunos || CompState.alunos)],
+          subViewDiario: CompState.subViewDiario || 'compensacao',
+          faltasPorAluno: { ...CompState.faltasPorAluno },
+          overrides: { ...CompState.overrides },
+          observacoesPorDia: { ...CompState.observacoesPorDia },
+          manualFlagAlunos: { ...(CompState.manualFlagAlunos || {}) },
+          evadidosPorAluno: { ...(CompState.evadidosPorAluno || {}) },
+          coordenacao: { ...CompState.coordenacao },
+          coordenacaoPorAluno: { ...(CompState.coordenacaoPorAluno || {}) },
+          conteudoProgramaticoPorDia: { ...(CompState.conteudoProgramaticoPorDia || {}) },
+          ultimasFaltasImpressas: { ...(CompState.ultimasFaltasImpressas || {}) },
+          _atualizadoEm: new Date().toISOString()
+        };
+        salvarBancoTurmas(bancoTurmas);
+      }
     } else {
       CompState.alunos = [];
       CompState.ordemFisicaAlunos = [];

@@ -66,9 +66,11 @@
           if (event === 'SIGNED_IN' && session?.user) {
             await this.carregarPerfilUsuario(session.user);
           } else if (event === 'SIGNED_OUT') {
+            const hadUser = !!this.currentUser;
             this.currentUser = null;
             this.limparSessaoLocal();
             this.atualizarInterface();
+            if (hadUser) this.notificarMudanca();
           }
         });
       }
@@ -105,7 +107,8 @@
       }
     }
 
-    async carregarPerfilUsuario(authUser) {
+    async carregarPerfilUsuario(authUser, { forceNotify = false } = {}) {
+      const previousUserId = this.currentUser?.id || null;
       let perfil = {
         id: authUser.id,
         email: authUser.email,
@@ -150,7 +153,9 @@
       this.currentUser = perfil;
       this.salvarSessaoLocal(perfil);
       this.atualizarInterface();
-      this.notificarMudanca();
+      if (forceNotify || previousUserId !== perfil.id) {
+        this.notificarMudanca();
+      }
       return perfil;
     }
 
@@ -192,7 +197,7 @@
           throw new Error(error.message || 'Credenciais inválidas para o NIF informado.');
         }
 
-        const perfil = await this.carregarPerfilUsuario(data.user);
+        const perfil = await this.carregarPerfilUsuario(data.user, { forceNotify: true });
         if (cleanSenha === 'senai102') {
           perfil.senha_provisoria = true;
           this.salvarSessaoLocal(perfil);

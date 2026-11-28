@@ -1575,7 +1575,8 @@ function calculateSchedule(formData, preserveCustomLessons = false) {
           } else {
             tipo = prev.tipo;
             amb = prev.ambiente;
-            minutosAula = (prev.minutos !== undefined && prev.minutos > 0) ? prev.minutos : minutosDia;
+            const hasCustomDuration = prev.minutos !== undefined && prev.minutos > 0 && prev.baseMinutos !== undefined && prev.minutos !== prev.baseMinutos;
+            minutosAula = hasCustomDuration ? prev.minutos : minutosDia;
           }
         } else {
           // Por padrão, cada aula (inclusive o último dia) assume a quantidade de horas da base (minutosDia)
@@ -2649,41 +2650,44 @@ function autoSaveActiveTurma() {
       localStorage.setItem('SENAI_CRONOGRAMA_DRAFT', JSON.stringify(draft));
     }
 
-    // 2. Se temos código de turma, salvar imediatamente no banco de modelos do perfil
-    if (draft.codigoTurma && draft.codigoTurma.trim()) {
+    // 2. Se temos código de turma já salvo e o usuário não está digitando o código, atualiza o modelo existente
+    const isTypingCodigoTurma = (typeof document !== 'undefined' && document.activeElement?.id === 'codigoTurma');
+    if (!isTypingCodigoTurma && draft.codigoTurma && draft.codigoTurma.trim()) {
       const codTurma = draft.codigoTurma.trim();
       const saved = getSavedModels();
-      draft._savedAt = Date.now();
+      if (saved[codTurma]) {
+        draft._savedAt = Date.now();
 
-      // Preservação de discentes: nunca sobrescreve alunos existentes com array vazio durante auto-save de rascunho
-      if ((!draft.alunos || draft.alunos.length === 0) && saved[codTurma]?.alunos?.length > 0) {
-        draft.alunos = [...saved[codTurma].alunos];
-        draft.ordemFisicaAlunos = [...(saved[codTurma].ordemFisicaAlunos || saved[codTurma].alunos)];
-        draft.faltasPorAluno = { ...(saved[codTurma].faltasPorAluno || {}) };
-        draft.overrides = { ...(saved[codTurma].overrides || {}) };
-        draft.observacoesPorDia = { ...(saved[codTurma].observacoesPorDia || {}) };
-        draft.manualFlagAlunos = { ...(saved[codTurma].manualFlagAlunos || {}) };
-        draft.evadidosPorAluno = { ...(saved[codTurma].evadidosPorAluno || {}) };
-        draft.coordenacaoPorAluno = { ...(saved[codTurma].coordenacaoPorAluno || {}) };
-        draft.conteudoProgramaticoPorDia = { ...(saved[codTurma].conteudoProgramaticoPorDia || {}) };
-      }
+        // Preservação de discentes: nunca sobrescreve alunos existentes com array vazio durante auto-save de rascunho
+        if ((!draft.alunos || draft.alunos.length === 0) && saved[codTurma]?.alunos?.length > 0) {
+          draft.alunos = [...saved[codTurma].alunos];
+          draft.ordemFisicaAlunos = [...(saved[codTurma].ordemFisicaAlunos || saved[codTurma].alunos)];
+          draft.faltasPorAluno = { ...(saved[codTurma].faltasPorAluno || {}) };
+          draft.overrides = { ...(saved[codTurma].overrides || {}) };
+          draft.observacoesPorDia = { ...(saved[codTurma].observacoesPorDia || {}) };
+          draft.manualFlagAlunos = { ...(saved[codTurma].manualFlagAlunos || {}) };
+          draft.evadidosPorAluno = { ...(saved[codTurma].evadidosPorAluno || {}) };
+          draft.coordenacaoPorAluno = { ...(saved[codTurma].coordenacaoPorAluno || {}) };
+          draft.conteudoProgramaticoPorDia = { ...(saved[codTurma].conteudoProgramaticoPorDia || {}) };
+        }
 
-      saved[codTurma] = {
-        ...(saved[codTurma] || {}),
-        ...draft
-      };
-      saveModels(saved);
+        saved[codTurma] = {
+          ...(saved[codTurma] || {}),
+          ...draft
+        };
+        saveModels(saved);
 
-      // 3. Sync imediato silencioso com o Supabase Cloud se o usuário estiver logado
-      if (window.authService?.client && user) {
-        if (_cloudSyncDraftTimeout) clearTimeout(_cloudSyncDraftTimeout);
-        _cloudSyncDraftTimeout = setTimeout(async () => {
-          try {
-            await salvarTurmaSupabaseSeguro(user.id, codTurma, draft.nomeCurso || '', saved[codTurma]);
-          } catch (e) {
-            console.warn('[SyncCloud] Falha no auto-save do cronograma:', e);
-          }
-        }, 500);
+        // 3. Sync imediato silencioso com o Supabase Cloud se o usuário estiver logado
+        if (window.authService?.client && user) {
+          if (_cloudSyncDraftTimeout) clearTimeout(_cloudSyncDraftTimeout);
+          _cloudSyncDraftTimeout = setTimeout(async () => {
+            try {
+              await salvarTurmaSupabaseSeguro(user.id, codTurma, draft.nomeCurso || '', saved[codTurma]);
+            } catch (e) {
+              console.warn('[SyncCloud] Falha no auto-save do cronograma:', e);
+            }
+          }, 500);
+        }
       }
     }
   } catch (e) {
@@ -2937,6 +2941,15 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hf) hf.value = fim;
         if (tr && turno) tr.value = turno;
         if (hd && duracao) hd.value = duracao;
+        const ad = document.getElementById("aulasPorDia");
+        const ha = document.getElementById("horasPorAula");
+        if (ad && duracao) {
+          const durMin = timeToMinutes(duracao);
+          const minAula = (ha && isValidTimeFormat(ha.value)) ? timeToMinutes(ha.value) : 60;
+          if (durMin > 0 && minAula > 0) {
+            ad.value = String(Math.max(1, Math.round(durMin / minAula)));
+          }
+        }
         updatePreview(true);
       }
     });
@@ -3212,6 +3225,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let draftCarregado = false;
   try {
     const user = (typeof window !== 'undefined' && window.authService?.currentUser) ? window.authService.currentUser : null;
+    if (user?.id) _lastHandledAuthUserId = user.id;
     const draftKey = user ? ('SENAI_CRONOGRAMA_DRAFT_' + user.id) : 'SENAI_CRONOGRAMA_DRAFT';
     const rawDraft = localStorage.getItem(draftKey);
     if (rawDraft) {
@@ -3476,8 +3490,14 @@ if (typeof window !== "undefined") {
 // ============================================================================
 // CICLO DE VIDA DO PERFIL: ISOLAMENTO ESTREITO ENTRE LOCAL (GUEST) E ONLINE
 // ============================================================================
+let _lastHandledAuthUserId = null;
+
 async function appHandleAuthChange(user) {
   if (user && user.id) {
+    if (_lastHandledAuthUserId === user.id) {
+      return;
+    }
+    _lastHandledAuthUserId = user.id;
     console.log('[AuthLifecycle] Docente/Coordenação autenticado:', user.nome || user.nif);
 
     // 1. Reset da tela e memória temporária para impedir vazamento de dados locais
@@ -3626,6 +3646,10 @@ async function appHandleAuthChange(user) {
     if (typeof compRenderizarDiario === 'function') compRenderizarDiario();
 
   } else {
+    if (_lastHandledAuthUserId === null) {
+      return;
+    }
+    _lastHandledAuthUserId = null;
     console.log('[AuthLifecycle] Usuário deslogado. Retornando ao modo local convidado.');
     if (typeof window.atualizarIndicadorSincroniaNuvem === 'function') {
       window.atualizarIndicadorSincroniaNuvem('offline');
