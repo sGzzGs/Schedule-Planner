@@ -222,6 +222,9 @@ async function executarSalvarGeralTurma() {
     if (typeof saveModels === 'function') {
       saveModels(savedModels);
     }
+    if (typeof window.recordLocalSave === 'function') {
+      window.recordLocalSave();
+    }
 
     // 4. Salva no Supabase se logado
     let cloudMsg = '';

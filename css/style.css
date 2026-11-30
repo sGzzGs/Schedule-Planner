@@ -152,15 +152,20 @@ body {
   left: 0;
   width: 360px;
   max-width: 90vw;
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 12px 14px;
+  max-height: 70vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: normal;
+  overflow-wrap: break-word;
+  background: #FFFDF9;
+  color: #4E2A18;
+  border: 1px solid #EAE3D2;
+  border-radius: 12px;
+  padding: 14px 16px;
   font-size: 12px;
   line-height: 1.55;
   font-weight: 500;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 12px 28px -6px rgba(78, 42, 24, 0.18), 0 6px 12px -4px rgba(78, 42, 24, 0.1);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -174,10 +179,10 @@ body {
 .version-popup-header {
   font-size: 13px;
   font-weight: 800;
-  color: var(--accent-active);
+  color: #4E2A18;
   margin-bottom: 8px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid #EAE3D2;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -196,11 +201,11 @@ body {
 .version-popup-list li {
   font-size: 11.5px;
   line-height: 1.45;
-  color: var(--text-secondary);
+  color: #6B4F3A;
 }
 
 .version-popup-list li::marker {
-  color: var(--accent-active);
+  color: #D97706;
 }
 
 /* Seta discreta apontando para a versão */
@@ -211,7 +216,7 @@ body {
   left: 12px;
   border-width: 6px;
   border-style: solid;
-  border-color: transparent transparent var(--border-color) transparent;
+  border-color: transparent transparent #EAE3D2 transparent;
 }
 
 .version-popup-balloon::after {
@@ -221,12 +226,13 @@ body {
   left: 13px;
   border-width: 5px;
   border-style: solid;
-  border-color: transparent transparent var(--bg-surface) transparent;
+  border-color: transparent transparent #FFFDF9 transparent;
 }
 
 .version-badge-container:hover .version-popup-balloon {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translateY(0);
 }
 

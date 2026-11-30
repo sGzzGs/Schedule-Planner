@@ -73,6 +73,8 @@ export function initLocalSaveBalloon() {
     showLocalSaveBalloonTemporarily(4000);
   });
 
+  window.recordLocalSave = () => storageService.recordLocalSave();
+
   window.baixarBackupLocal = () => {
     storageService.downloadCompleteBackupFile();
   };
