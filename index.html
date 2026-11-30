@@ -100,7 +100,7 @@
 
   <!-- BARRA SUPERIOR (TOPBAR 1:1 STITCH) -->
   <header class="app-topbar no-print" data-purpose="main-header">
-    <div style="max-width: 1920px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; width: 100%;">
+    <div id="topbar-scroll-container" class="topbar-scroll-container">
       <!-- Logo, Title & Version Badge -->
       <div style="display: flex; align-items: center; gap: 16px;">
         <!-- SENAI Red Logo Badge -->
@@ -264,6 +264,9 @@
           </div>
         </div>
       </div>
+    </div>
+    <div class="topbar-scroll-indicator" id="topbar-scroll-indicator" aria-hidden="true">
+      <div class="topbar-scroll-thumb" id="topbar-scroll-thumb"></div>
     </div>
   </header>
 
@@ -2338,5 +2341,6 @@
   <!-- Scripts de Coordenação -->
   <script src="js/coordenacao.js"></script>
   <script type="module" src="./src/ui/storage/LocalSaveBalloon.js"></script>
+  <script type="module" src="./js/topbar-scroll.js"></script>
 </body>
 </html>

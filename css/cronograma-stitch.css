@@ -49,6 +49,56 @@
   font-family: 'Plus Jakarta Sans', sans-serif !important;
 }
 
+.topbar-scroll-container {
+  max-width: 1920px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.topbar-scroll-container::-webkit-scrollbar {
+  display: none;
+}
+
+.topbar-scroll-container > * {
+  flex-shrink: 0;
+}
+
+.topbar-scroll-indicator {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgba(78, 42, 24, 0.12);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.topbar-scroll-indicator.is-visible {
+  opacity: 1;
+}
+
+.topbar-scroll-thumb {
+  height: 100%;
+  width: 32%;
+  border-radius: 9999px;
+  background: rgba(78, 42, 24, 0.45);
+  will-change: transform;
+}
+
 .stitch-topbar-senai-badge {
   background-color: #D93829;
   color: #FFFFFF;
@@ -71,17 +121,18 @@
   width: 1px;
   height: 24px;
   background-color: #EAE3D2;
-  margin: 0 12px;
+  margin: 0 4px;
 }
 
 .stitch-brand-title-wrap {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 
 .stitch-brand-title-wrap h1 {
-  font-size: 17px !important;
+  font-size: 13px !important;
+  line-height: 1.15 !important;
   font-weight: 700 !important;
   color: #4E2A18 !important;
   letter-spacing: -0.02em !important;
@@ -1155,6 +1206,15 @@
   white-space: normal;
 }
 
+.pixel-balloon::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: 0;
+  right: 0;
+  height: 20px;
+}
+
 .pixel-balloon-tail {
   position: absolute;
   top: -17px;
@@ -1165,9 +1225,12 @@
 }
 
 .pixel-balloon-wrap:hover .pixel-balloon,
-.pixel-balloon-wrap:focus-visible .pixel-balloon {
+.pixel-balloon-wrap:focus-visible .pixel-balloon,
+.pixel-balloon-wrap:focus-within .pixel-balloon,
+.pixel-balloon-wrap.is-balloon-visible .pixel-balloon {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
   transform: translateY(0) scale(1);
 }
 
