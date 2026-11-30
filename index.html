@@ -188,6 +188,20 @@
             </svg>
             <div class="pixel-balloon-title">SALVAR TURMA</div>
             <div class="pixel-balloon-body">Salva <strong>tudo da turma atual</strong> (cronograma, alunos, faltas e conteúdos) no navegador e na <strong>Nuvem</strong>.</div>
+            <div class="pixel-balloon-footer" style="margin-top:8px;padding-top:7px;border-top:1px dashed #c7b8a3;font-size:10.5px;line-height:1.35;color:#4a3f35;">
+              <div id="local-save-status-text" style="margin-bottom:6px;">
+                Último salvamento local (cache): <strong id="local-save-timestamp">Ainda não registrado</strong>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btn-balloon-download-backup" type="button" onclick="event.stopPropagation(); window.baixarBackupLocal && window.baixarBackupLocal();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#f5efe6;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
+                  ⬇ Baixar Backup
+                </button>
+                <button id="btn-balloon-restore-backup" type="button" onclick="event.stopPropagation(); document.getElementById('input-balloon-restore-backup')?.click();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#fff;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
+                  ⬆ Restaurar
+                </button>
+                <input id="input-balloon-restore-backup" type="file" accept=".json,application/json" style="display:none;" onchange="window.restaurarBackupLocal && window.restaurarBackupLocal(this);" />
+              </div>
+            </div>
             <span class="pixel-balloon-next">▼</span>
           </div></div>
 
@@ -2323,5 +2337,6 @@
 
   <!-- Scripts de Coordenação -->
   <script src="js/coordenacao.js"></script>
+  <script type="module" src="./src/ui/storage/LocalSaveBalloon.js"></script>
 </body>
 </html>

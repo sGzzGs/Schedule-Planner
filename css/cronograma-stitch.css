@@ -973,9 +973,14 @@
    CORREÇÃO DE RESPONSIVIDADE E ZOOM NA TOPBAR (PREVENÇÃO DE QUEBRA EM LINHAS)
    ========================================================================== */
 .app-topbar {
-  overflow-x: auto !important;
-  overflow-y: visible !important;
+  overflow: visible !important;
   white-space: nowrap !important;
+}
+
+@media (max-width: 1024px) {
+  .app-topbar {
+    overflow-x: auto !important;
+  }
 }
 
 .app-topbar > div {
