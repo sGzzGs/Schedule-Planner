@@ -1038,7 +1038,7 @@
   white-space: nowrap !important;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 640px) {
   .app-topbar {
     overflow-x: auto !important;
   }
