@@ -125,9 +125,19 @@
 }
 
 .stitch-brand-title-wrap {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.version-badge-container:hover .version-popup-balloon,
+.version-badge-container:focus-within .version-popup-balloon {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+  z-index: 9999 !important;
 }
 
 .stitch-brand-title-wrap h1 {
