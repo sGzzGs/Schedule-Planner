@@ -1114,3 +1114,90 @@
   color: #64748b !important;
   border: 1px solid #cbd5e1 !important;
 }
+
+
+/* ============================================================================
+   BALÃO PIXEL ART RPG NOS BOTÕES DE SALVAR (HOVER)
+   ============================================================================ */
+.pixel-balloon-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.pixel-balloon {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 0;
+  width: 268px;
+  padding: 12px 14px 14px;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+  background-size: 6px 6px;
+  color: #111111;
+  border: 3px solid #111111;
+  box-shadow:
+    0 0 0 2px #ffffff,
+    -4px 4px 0 2px #111111;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px) scale(0.96);
+  transition: opacity 0.1s ease-out, transform 0.12s steps(4, end), visibility 0.1s ease-out;
+  text-align: left;
+  white-space: normal;
+}
+
+.pixel-balloon-tail {
+  position: absolute;
+  top: -17px;
+  left: 14px;
+  width: 24px;
+  height: 17px;
+  display: block;
+}
+
+.pixel-balloon-wrap:hover .pixel-balloon,
+.pixel-balloon-wrap:focus-visible .pixel-balloon {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.pixel-balloon-title {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: #15803d;
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+
+.pixel-balloon-body {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #1f1f1f;
+  font-weight: 500;
+}
+
+.pixel-balloon-body strong {
+  font-weight: 800;
+  color: #000000;
+}
+
+.pixel-balloon-next {
+  position: absolute;
+  right: 8px;
+  bottom: 5px;
+  font-size: 9px;
+  color: #7a7a7a;
+  animation: pixel-balloon-bounce 0.8s steps(2, start) infinite;
+}
+
+@keyframes pixel-balloon-bounce {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(2px); opacity: 0.45; }
+}
