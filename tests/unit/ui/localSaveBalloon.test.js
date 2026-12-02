@@ -1,7 +1,7 @@
 // Created at: 2026-11-30 09:16
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { StorageService, STORAGE_KEYS } from "../../../src/services/storage/StorageService.js";
-import { formatLocalSaveTime, updateLocalSaveTimestampUI } from "../../../src/ui/storage/LocalSaveBalloon.js";
+import { formatLocalSaveTime, updateLocalSaveTimestampUI, initLocalSaveBalloon } from "../../../src/ui/storage/LocalSaveBalloon.js";
 
 describe("Sistema de Salvamento Local & Balão de Backup", () => {
   let service;
@@ -19,14 +19,26 @@ describe("Sistema de Salvamento Local & Balão de Backup", () => {
     expect(Number.isNaN(new Date(lastSave).getTime())).toBe(false);
   });
 
-  it("deve restaurar também customHorarios e conteudoProgramatico no importCompleteBackup", () => {
-    const ok = service.importCompleteBackup({
-      customHorarios: ["08:00 - 12:00"],
-      conteudoProgramatico: { T1: "Conteúdo A" }
-    });
-    expect(ok).toBe(true);
-    expect(service.get(STORAGE_KEYS.HORARIOS)).toEqual(["08:00 - 12:00"]);
-    expect(service.get(STORAGE_KEYS.CONTEUDO)).toEqual({ T1: "Conteúdo A" });
+  it("deve delegar baixarBackupLocal e restaurarBackupLocal para a engine unificada de perfil", async () => {
+    const exportMock = vi.fn();
+    const importMock = vi.fn().mockResolvedValue({ ok: true, message: "Perfil restaurado!" });
+    const toastMock = vi.fn();
+    window.exportProfile = exportMock;
+    window.importProfileFromFile = importMock;
+    window.showToast = toastMock;
+
+    initLocalSaveBalloon();
+
+    window.baixarBackupLocal();
+    expect(exportMock).toHaveBeenCalledTimes(1);
+
+    const fakeFile = new File(["{}"], "perfil.json", { type: "application/json" });
+    const fakeInput = { files: [fakeFile], value: "perfil.json" };
+    await window.restaurarBackupLocal(fakeInput);
+
+    expect(importMock).toHaveBeenCalledWith(fakeFile);
+    expect(fakeInput.value).toBe("");
+    expect(toastMock).toHaveBeenCalledWith("Perfil restaurado!", "success");
   });
 
   it("deve formatar corretamente o horário de salvamento local e atualizar o DOM", () => {

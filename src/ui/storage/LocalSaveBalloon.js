@@ -76,13 +76,17 @@ export function initLocalSaveBalloon() {
   window.recordLocalSave = () => storageService.recordLocalSave();
 
   window.baixarBackupLocal = () => {
-    storageService.downloadCompleteBackupFile();
+    if (typeof window.exportProfile === "function") {
+      window.exportProfile();
+    }
   };
 
   window.restaurarBackupLocal = async (inputEl) => {
     const file = inputEl?.files?.[0];
     if (!file) return;
-    const result = await storageService.restoreBackupFromFile(file);
+    const result = typeof window.importProfileFromFile === "function"
+      ? await window.importProfileFromFile(file)
+      : { ok: false, message: "Importador de perfil indisponível." };
     if (inputEl) inputEl.value = "";
     if (typeof window.showToast === "function") {
       window.showToast(result.message, result.ok ? "success" : "error");
@@ -90,6 +94,7 @@ export function initLocalSaveBalloon() {
       alert(result.message);
     }
     if (result.ok) {
+      storageService.recordLocalSave();
       updateLocalSaveTimestampUI();
       setTimeout(() => window.location.reload(), 1200);
     }

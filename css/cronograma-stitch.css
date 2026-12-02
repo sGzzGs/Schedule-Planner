@@ -58,10 +58,16 @@
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: visible;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+@media (max-width: 640px) {
+  .topbar-scroll-container {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
 }
 
 .topbar-scroll-container::-webkit-scrollbar {
@@ -295,9 +301,9 @@
   width: 36px !important;
   height: 36px !important;
   border-radius: 14px !important;
-  background-color: #EAF7EE !important;
-  border: 2px solid #A7E1C0 !important;
-  color: #009A4D !important;
+  background-color: #FEF9E7 !important;
+  border: 2px solid #F7DC6F !important;
+  color: #CA8A04 !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
   box-shadow: 0 1px 2px 0 rgba(78, 42, 24, 0.04) !important;
@@ -305,8 +311,8 @@
 }
 
 .stitch-btn-save-model:hover {
-  background-color: #DCF3E3 !important;
-  box-shadow: 0 2px 6px rgba(0, 154, 77, 0.15) !important;
+  background-color: #FEF3C7 !important;
+  box-shadow: 0 2px 6px rgba(202, 138, 4, 0.18) !important;
 }
 
 .stitch-btn-download-pdf {
@@ -674,70 +680,6 @@
 
 #tab-cronograma .stitch-btn-icon-calc:hover {
   background-color: #F5EFE6;
-}
-
-/* Botões do Perfil */
-#tab-cronograma .stitch-profile-btn-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-#tab-cronograma .stitch-btn-export {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
-  background-color: #B45309; /* amber-700 */
-  color: #FFFFFF;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  box-shadow: var(--stitch-shadow-subtle);
-  font-family: inherit;
-}
-
-#tab-cronograma .stitch-btn-export:hover {
-  background-color: #92400E;
-}
-
-#tab-cronograma .stitch-btn-import {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
-  background-color: #8C7769;
-  color: #FFFFFF;
-  font-size: 0.75rem;
-  font-weight: 600;
-  border: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  box-shadow: var(--stitch-shadow-subtle);
-  font-family: inherit;
-}
-
-#tab-cronograma .stitch-btn-import:hover {
-  background-color: #4E2A18;
-}
-
-#tab-cronograma .stitch-privacy-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding: 0.625rem;
-  border-radius: 0.75rem;
-  background-color: #FDFBF7;
-  border: 1px solid #EAE3D2;
-  font-size: 0.6875rem;
-  color: #8C7769;
-  line-height: 1.5;
 }
 
 /* Workspace Central */
@@ -1119,11 +1061,38 @@
   user-select: none;
 }
 
-.stitch-btn-sync-status:hover {
+/* Indicadores Visuais Binários (Somente Contorno, Sem Texto): Local e Nuvem */
+.stitch-sync-icons-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stitch-sync-icon-btn,
+.stitch-btn-sync-status.stitch-sync-icon-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  transition: color 0.2s ease, transform 0.15s ease !important;
+  user-select: none;
+}
+
+.stitch-sync-icon-btn:hover,
+.stitch-btn-sync-status.stitch-sync-icon-btn:hover {
+  background: rgba(17, 17, 17, 0.05) !important;
   transform: translateY(-1px) !important;
 }
 
-.stitch-btn-sync-status:active {
+.stitch-sync-icon-btn:active,
+.stitch-btn-sync-status.stitch-sync-icon-btn:active {
   transform: translateY(0) !important;
 }
 
@@ -1133,53 +1102,38 @@
   justify-content: center;
 }
 
-/* 1. Sincronizado (Verde Claro Suave) */
-.stitch-btn-sync-status.is-synced {
-  background-color: #f0fdf4 !important;
-  color: #166534 !important;
-  border: 1px solid #bbf7d0 !important;
-}
-.stitch-btn-sync-status.is-synced:hover {
-  background-color: #dcfce7 !important;
-  box-shadow: 0 2px 6px rgba(22, 101, 52, 0.15) !important;
+/* Preto = Sincronizado / Salvo */
+.stitch-sync-icon-btn.is-synced,
+.stitch-btn-sync-status.stitch-sync-icon-btn.is-synced {
+  color: #111111 !important;
+  background: transparent !important;
+  border: none !important;
 }
 .stitch-btn-sync-status.is-synced .svg-synced { display: inline-block !important; }
 .stitch-btn-sync-status.is-synced .svg-syncing,
 .stitch-btn-sync-status.is-synced .svg-pending { display: none !important; }
 
-/* 2. Sincronizando (Amarelo / Spinner) */
+/* Cinza = Pendente / Sincronizando / Offline / Não Sincronizado */
+.stitch-sync-icon-btn.is-pending,
+.stitch-btn-sync-status.stitch-sync-icon-btn.is-pending,
+.stitch-btn-sync-status.stitch-sync-icon-btn.is-offline,
+.stitch-btn-sync-status.stitch-sync-icon-btn.is-syncing {
+  color: #9ca3af !important;
+  background: transparent !important;
+  border: none !important;
+}
 .stitch-btn-sync-status.is-syncing {
-  background-color: #fefce8 !important;
-  color: #854d0e !important;
-  border: 1px solid #fef08a !important;
   cursor: wait !important;
 }
 .stitch-btn-sync-status.is-syncing .svg-syncing {
   display: inline-block !important;
-  animation: spin 1s linear infinite !important;
+  animation: pulse 1.2s ease-in-out infinite !important;
 }
 .stitch-btn-sync-status.is-syncing .svg-synced,
 .stitch-btn-sync-status.is-syncing .svg-pending { display: none !important; }
-
-/* 3. Pendente / Divergência (Laranja / Alerta) */
-.stitch-btn-sync-status.is-pending {
-  background-color: #fff1f2 !important;
-  color: #9f1239 !important;
-  border: 1px solid #fecdd3 !important;
-}
-.stitch-btn-sync-status.is-pending:hover {
-  background-color: #ffe4e6 !important;
-}
 .stitch-btn-sync-status.is-pending .svg-pending { display: inline-block !important; }
 .stitch-btn-sync-status.is-pending .svg-synced,
 .stitch-btn-sync-status.is-pending .svg-syncing { display: none !important; }
-
-/* 4. Modo Convidado / Offline (Cinza Neutro) */
-.stitch-btn-sync-status.is-offline {
-  background-color: #f8fafc !important;
-  color: #64748b !important;
-  border: 1px solid #cbd5e1 !important;
-}
 
 
 /* ============================================================================
@@ -1232,6 +1186,17 @@
   width: 24px;
   height: 17px;
   display: block;
+}
+
+.topbar-actions .pixel-balloon {
+  left: auto;
+  right: 0;
+}
+
+.topbar-actions .pixel-balloon-tail {
+  left: auto;
+  right: 14px;
+  transform: scaleX(-1);
 }
 
 .pixel-balloon-wrap:hover .pixel-balloon,

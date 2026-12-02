@@ -5009,9 +5009,7 @@ function compAlternarSubViewDiario(subView) {
   compRenderizarDiario();
 }
 
-let _syncTurmaCloudTimeout = null;
-
-function compSalvarTurmaAtualStorage() {
+function compSalvarTurmaAtualStorage(options = {}) {
   const turmaAtual = CompState.turmaInfo.turma || document.getElementById('codigoTurma')?.value?.trim() || '_TURMA_GERAL_';
   try {
     const storageKey = getCompStorageKey();
@@ -5053,33 +5051,17 @@ function compSalvarTurmaAtualStorage() {
       saveModels(savedModels);
     }
 
-    // Sincronização assíncrona imediata com o Supabase Cloud se logado
-    if (window.authService?.client && window.authService?.currentUser && turmaAtual !== '_TURMA_GERAL_') {
-      if (_syncTurmaCloudTimeout) clearTimeout(_syncTurmaCloudTimeout);
-      _syncTurmaCloudTimeout = setTimeout(async () => {
-        try {
-          const user = window.authService.currentUser;
-          const currentForm = typeof getFormData === 'function' ? getFormData() : {};
-          const payload = {
-            ...currentForm,
-            codigoTurma: turmaAtual,
-            ...dadosTurma
-          };
-          if (typeof salvarTurmaSupabaseSeguro === 'function') {
-            await salvarTurmaSupabaseSeguro(user.id, turmaAtual, currentForm.nomeCurso || '', payload);
-          } else if (window.authService?.client) {
-            const client = window.authService.client;
-            const { data: ex } = await client.from('turmas_docente').select('id').eq('docente_id', user.id).eq('codigo_turma', turmaAtual).maybeSingle();
-            if (ex && ex.id) {
-              await client.from('turmas_docente').update({ dados: payload, atualizado_em: new Date().toISOString() }).eq('id', ex.id);
-            } else {
-              await client.from('turmas_docente').insert({ docente_id: user.id, codigo_turma: turmaAtual, nome_curso: currentForm.nomeCurso || '', dados: payload });
-            }
-          }
-        } catch (errSync) {
-          console.warn('[SyncCloud] Falha silenciosa no sync automático:', errSync);
-        }
-      }, 500);
+    if (typeof window !== 'undefined') {
+      if (typeof window.atualizarIndicadorSalvamentoLocal === 'function') {
+        window.atualizarIndicadorSalvamentoLocal('synced');
+      }
+      if (typeof window.recordLocalSave === 'function') {
+        window.recordLocalSave();
+      }
+      // Agenda sincronização unificada na nuvem (4s de pausa, sem disparo concorrente de 500ms)
+      if (!options.skipCloud && turmaAtual !== '_TURMA_GERAL_' && typeof window.scheduleCloudSync === 'function') {
+        window.scheduleCloudSync();
+      }
     }
   } catch (e) {
     console.warn("Erro no auto-save de presenças:", e);
@@ -5171,7 +5153,7 @@ function compImportarDadosCompletos(dados) {
     }
   }
 
-  if (dados.parecerCoordenacao) {
+  if (typeof dados.parecerCoordenacao === 'string') {
     try {
       localStorage.setItem('SENAI_COMP_COORD_PARECER', dados.parecerCoordenacao);
     } catch (_) {}
@@ -5204,6 +5186,19 @@ function compImportarDadosCompletos(dados) {
   if (cfg.variaveisConfig && typeof cfg.variaveisConfig === 'object') {
     CompState.variaveisConfig = { ...CompState.variaveisConfig, ...cfg.variaveisConfig };
   }
+
+  try {
+    localStorage.setItem('SENAI_COMP_CONFIG', JSON.stringify({
+      subViewDiario: CompState.subViewDiario,
+      viewMode: CompState.viewMode,
+      iconDesign: CompState.iconDesign,
+      aula55min: CompState.aula55min,
+      aula55minManual: CompState.aula55minManual,
+      minutosModulo: CompState.minutosModulo,
+      thresholdFaltaFlag: CompState.thresholdFaltaFlag,
+      variaveisConfig: CompState.variaveisConfig
+    }));
+  } catch (_) {}
 
   // Atualiza controles na interface
   const iconSelect = document.getElementById('comp-icon-design-select');
@@ -6339,6 +6334,25 @@ function compAbrirVariaveisNovaAbaNavegador() {
 // INICIALIZAÇÃO DA ABA
 // ==========================================================================
 function compInit() {
+  try {
+    const rawCfg = localStorage.getItem('SENAI_COMP_CONFIG');
+    if (rawCfg) {
+      const cfg = JSON.parse(rawCfg);
+      if (cfg && typeof cfg === 'object') {
+        if (cfg.viewMode) CompState.viewMode = cfg.viewMode;
+        if (cfg.subViewDiario) CompState.subViewDiario = cfg.subViewDiario;
+        if (cfg.iconDesign) CompState.iconDesign = cfg.iconDesign;
+        if (typeof cfg.aula55min === 'boolean') CompState.aula55min = cfg.aula55min;
+        if (typeof cfg.aula55minManual === 'boolean') CompState.aula55minManual = cfg.aula55minManual;
+        if (cfg.minutosModulo) CompState.minutosModulo = cfg.minutosModulo;
+        if (cfg.thresholdFaltaFlag) CompState.thresholdFaltaFlag = cfg.thresholdFaltaFlag;
+        if (cfg.variaveisConfig && typeof cfg.variaveisConfig === 'object') {
+          CompState.variaveisConfig = { ...CompState.variaveisConfig, ...cfg.variaveisConfig };
+        }
+      }
+    }
+  } catch (_) {}
+
   compInicializarAbas();
   compInicializarModalCoordenacao();
   compInicializarModalAula();

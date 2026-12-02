@@ -157,7 +157,7 @@
             <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
           </button>
           <div class="pixel-balloon-wrap"><button id="btn-salvar-modelo" class="stitch-btn-save-model" aria-label="Salvar Modelo Atual" type="button">
-            <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"></rect><path d="M9 2v20"></path><path d="M13 8h3"></path><path d="M13 12h3"></path></svg>
           </button>
           <div class="pixel-balloon" role="tooltip">
             <svg class="pixel-balloon-tail" viewBox="0 0 24 17" shape-rendering="crispEdges">
@@ -172,9 +172,8 @@
         </div>
 
         <!-- Action: Baixar PDF -->
-        <!-- Botão Explícito de Salvar Dados (Local + Nuvem) -->
-        <div class="pixel-balloon-wrap"><button id="btn-salvar-geral" class="stitch-btn-save-all" aria-label="Salvar todas as alterações da turma (Cronograma e Diário) localmente e na nuvem" type="button" onclick="window.executarSalvarGeralTurma()">
-          <svg class="w-3.5 h-3.5" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+        <!-- Botão Explícito de Salvar Dados (Save + Cloud) -->
+        <div class="pixel-balloon-wrap"><button id="btn-salvar-geral" class="stitch-btn-save-all" aria-label="Salvar perfil e turma atual na nuvem e localmente" type="button" onclick="window.executarSalvarGeralTurma()">
           <span id="btn-salvar-geral-label">Salvar</span>
         </button>
           <div class="pixel-balloon" role="tooltip">
@@ -183,34 +182,75 @@
               <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="#111111"/>
               <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="#ffffff"/>
             </svg>
-            <div class="pixel-balloon-title">SALVAR TURMA</div>
-            <div class="pixel-balloon-body">Salva <strong>tudo da turma atual</strong> (cronograma, alunos, faltas e conteúdos) no navegador e na <strong>Nuvem</strong>.</div>
-            <div class="pixel-balloon-footer" style="margin-top:8px;padding-top:7px;border-top:1px dashed #c7b8a3;font-size:10.5px;line-height:1.35;color:#4a3f35;">
-              <div id="local-save-status-text" style="margin-bottom:6px;">
-                Último salvamento local (cache): <strong id="local-save-timestamp">Ainda não registrado</strong>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button id="btn-balloon-download-backup" type="button" onclick="event.stopPropagation(); window.baixarBackupLocal && window.baixarBackupLocal();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#f5efe6;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
-                  ⬇ Baixar Backup
-                </button>
-                <button id="btn-balloon-restore-backup" type="button" onclick="event.stopPropagation(); document.getElementById('input-balloon-restore-backup')?.click();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#fff;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
-                  ⬆ Restaurar
-                </button>
-                <input id="input-balloon-restore-backup" type="file" accept=".json,application/json" style="display:none;" onchange="window.restaurarBackupLocal && window.restaurarBackupLocal(this);" />
-              </div>
-            </div>
+            <div class="pixel-balloon-title">SALVAR NA NUVEM</div>
+            <div class="pixel-balloon-body">Salva imediatamente <strong>tudo da turma atual</strong> (cronograma, alunos, faltas e conteúdos) no navegador e no seu perfil na <strong>Nuvem</strong>.</div>
             <span class="pixel-balloon-next">▼</span>
           </div></div>
 
-        <!-- Indicador de Status e Integridade da Nuvem (SCO58-d) -->
-        <button id="btn-cloud-sync-status" class="stitch-btn-sync-status is-synced" title="Nuvem Sincronizada: Clique para checar integridade" type="button" onclick="window.verificarSincroniaNuvemComToast()">
-          <span class="sync-status-icon-wrap">
-            <svg class="w-3.5 h-3.5 svg-synced" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
-            <svg class="w-3.5 h-3.5 svg-syncing" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
-            <svg class="w-3.5 h-3.5 svg-pending" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-          </span>
-          <span id="btn-cloud-sync-label">Nuvem</span>
-        </button>
+        <!-- Indicadores Visuais Binários (Somente Contorno, Sem Texto): Local e Nuvem -->
+        <div class="stitch-sync-icons-group" role="group" aria-label="Status de sincronização">
+          <!-- 1. Ícone Local -->
+          <div class="pixel-balloon-wrap">
+            <button id="btn-local-sync-status" class="stitch-sync-icon-btn is-synced" aria-label="Alterações salvas localmente no navegador" type="button" onclick="window.scheduleLocalSave && window.scheduleLocalSave()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                <line x1="2" y1="20" x2="22" y2="20"></line>
+              </svg>
+            </button>
+            <div class="pixel-balloon" role="tooltip">
+              <svg class="pixel-balloon-tail" viewBox="0 0 24 17" shape-rendering="crispEdges">
+                <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="#ffffff"/>
+                <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="#111111"/>
+                <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="#ffffff"/>
+              </svg>
+              <div class="pixel-balloon-title">SALVAMENTO LOCAL</div>
+              <div class="pixel-balloon-body">
+                <strong>Cinza:</strong> alterações pendentes.<br>
+                <strong>Preto:</strong> salvo no navegador (cache local).
+              </div>
+              <div class="pixel-balloon-footer" style="margin-top:8px;padding-top:7px;border-top:1px dashed #c7b8a3;font-size:10.5px;line-height:1.35;color:#4a3f35;">
+                <div id="local-save-status-text" style="margin-bottom:6px;">
+                  Último salvamento local (cache): <strong id="local-save-timestamp">Ainda não registrado</strong>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button id="btn-balloon-download-backup" type="button" onclick="event.stopPropagation(); window.baixarBackupLocal && window.baixarBackupLocal();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#f5efe6;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
+                    ⬇ Baixar Backup
+                  </button>
+                  <button id="btn-balloon-restore-backup" type="button" onclick="event.stopPropagation(); document.getElementById('input-balloon-restore-backup')?.click();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#fff;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
+                    ⬆ Restaurar
+                  </button>
+                  <input id="input-balloon-restore-backup" type="file" accept=".json,application/json" style="display:none;" onchange="window.restaurarBackupLocal && window.restaurarBackupLocal(this);" />
+                </div>
+              </div>
+              <span class="pixel-balloon-next">▼</span>
+            </div>
+          </div>
+
+          <!-- 2. Ícone Nuvem (SCO58-d) -->
+          <div class="pixel-balloon-wrap">
+            <button id="btn-cloud-sync-status" class="stitch-btn-sync-status stitch-sync-icon-btn is-synced" title="Nuvem Sincronizada: Clique para checar integridade" type="button" onclick="window.verificarSincroniaNuvemComToast()">
+              <span class="sync-status-icon-wrap" aria-hidden="true">
+                <svg class="svg-synced" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+                <svg class="svg-syncing" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+                <svg class="svg-pending" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+              </span>
+              <span id="btn-cloud-sync-label" class="sr-only">Nuvem</span>
+            </button>
+            <div class="pixel-balloon" role="tooltip">
+              <svg class="pixel-balloon-tail" viewBox="0 0 24 17" shape-rendering="crispEdges">
+                <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="#ffffff"/>
+                <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="#111111"/>
+                <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="#ffffff"/>
+              </svg>
+              <div class="pixel-balloon-title">SINCRONIA NA NUVEM</div>
+              <div class="pixel-balloon-body">
+                <strong>Cinza:</strong> não sincronizado (pendente, deslogado ou Supabase offline).<br>
+                <strong>Preto:</strong> salvo no navegador e na Nuvem. Clique para conferir.
+              </div>
+              <span class="pixel-balloon-next">▼</span>
+            </div>
+          </div>
+        </div>
 
         <button id="btn-export-pdf" class="stitch-btn-download-pdf" title="Baixar Cronograma em PDF" type="button">
           <i class="fa-solid fa-file-pdf text-xs"></i>
@@ -427,34 +467,6 @@
             <button id="btn-manual-date-remove" class="stitch-btn-icon-calc" title="Remover Data" type="button">-</button>
           </div>
           <div id="manual-dates-list" class="manual-dates-list" style="margin-top: 8px;"></div>
-        </div>
-      </section>
-
-      <!-- Panel 5: PERFIL DE MODELOS -->
-      <section class="stitch-card-panel" data-purpose="form-panel-perfil">
-        <header class="stitch-panel-header">
-          <div class="stitch-icon-box">
-            <i class="fa-regular fa-folder-open"></i>
-          </div>
-          <h2 class="stitch-panel-title">Perfil de Modelos</h2>
-        </header>
-        <div class="stitch-form-group-stack">
-          <div class="stitch-profile-btn-row">
-            <button id="btn-export-profile" class="stitch-btn-export" type="button">
-              <i class="fa-solid fa-download text-xs"></i>
-              <span>Exportar perfil</span>
-            </button>
-            <button id="btn-import-profile" class="stitch-btn-import" type="button">
-              <i class="fa-solid fa-upload text-xs"></i>
-              <span>Importar perfil</span>
-            </button>
-            <input type="file" id="input-import-profile" accept=".json" style="display: none;">
-          </div>
-          <!-- Privacy statement note -->
-          <div class="stitch-privacy-note">
-            <i class="fa-solid fa-shield-halved" style="color: #2A9D8F; font-size: 13px; margin-top: 2px;"></i>
-            <span>Seu perfil é pessoal e as informações são salvas localmente para sua segurança e privacidade: <strong>Nenhum dado é coletado</strong>.</span>
-          </div>
         </div>
       </section>
 

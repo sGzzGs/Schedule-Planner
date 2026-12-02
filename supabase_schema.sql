@@ -50,8 +50,50 @@ CREATE TABLE IF NOT EXISTS public.turmas_docente (
     unidade_curricular TEXT,
     dados JSONB DEFAULT '{}'::jsonb,
     criado_em TIMESTAMPTZ DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ DEFAULT NOW()
+    atualizado_em TIMESTAMPTZ DEFAULT NOW(),
+    CONSTRAINT uq_turmas_docente_codigo UNIQUE (docente_id, codigo_turma)
 );
+
+-- Migração idempotente para bases existentes: remove duplicatas mantendo a mais recente e garante UNIQUE
+DO $$
+BEGIN
+    DELETE FROM public.turmas_docente a
+    USING public.turmas_docente b
+    WHERE a.id <> b.id
+      AND a.docente_id = b.docente_id
+      AND a.codigo_turma = b.codigo_turma
+      AND (
+        COALESCE(a.atualizado_em, a.criado_em) < COALESCE(b.atualizado_em, b.criado_em)
+        OR (COALESCE(a.atualizado_em, a.criado_em) = COALESCE(b.atualizado_em, b.criado_em) AND a.id < b.id)
+      );
+
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint
+        WHERE conname = 'uq_turmas_docente_codigo'
+          AND conrelid = 'public.turmas_docente'::regclass
+    ) THEN
+        ALTER TABLE public.turmas_docente
+            ADD CONSTRAINT uq_turmas_docente_codigo UNIQUE (docente_id, codigo_turma);
+    END IF;
+END $$;
+
+-- 5.1. Tabela Relacional de Frequências por Discente e Data
+CREATE TABLE IF NOT EXISTS public.frequencias_discente (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    turma_id UUID REFERENCES public.turmas_docente(id) ON DELETE CASCADE,
+    codigo_turma TEXT NOT NULL,
+    docente_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    aluno_nome TEXT NOT NULL,
+    data_aula DATE NOT NULL,
+    horas_falta NUMERIC(4,2) DEFAULT 0.00,
+    observacao TEXT DEFAULT '',
+    criado_em TIMESTAMPTZ DEFAULT NOW(),
+    atualizado_em TIMESTAMPTZ DEFAULT NOW(),
+    CONSTRAINT uq_frequencia_aluno_dia UNIQUE (docente_id, codigo_turma, aluno_nome, data_aula)
+);
+
+CREATE INDEX IF NOT EXISTS idx_freq_turma_docente ON public.frequencias_discente(docente_id, codigo_turma);
+CREATE INDEX IF NOT EXISTS idx_freq_data_aula ON public.frequencias_discente(data_aula);
 
 -- 6. Tabela de Alunos e Governança de Frequência / Evasão
 CREATE TABLE IF NOT EXISTS public.alunos_governanca (
@@ -119,6 +161,7 @@ ALTER TABLE public.nifs_autorizados ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.perfis_usuarios ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.solicitacoes_reset ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.turmas_docente ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.frequencias_discente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.alunos_governanca ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.calendario_institucional ENABLE ROW LEVEL SECURITY;
 
@@ -172,6 +215,13 @@ CREATE POLICY "Docente acessa suas turmas e Coordenação audita todas" ON publi
 DROP POLICY IF EXISTS "Docente insere e atualiza apenas suas turmas" ON public.turmas_docente;
 CREATE POLICY "Docente insere e atualiza apenas suas turmas" ON public.turmas_docente
     FOR ALL TO authenticated USING (docente_id = auth.uid());
+
+-- Policies: frequencias_discente
+DROP POLICY IF EXISTS "Docentes gerenciam suas proprias frequencias" ON public.frequencias_discente;
+CREATE POLICY "Docentes gerenciam suas proprias frequencias" ON public.frequencias_discente
+    FOR ALL TO authenticated
+    USING (docente_id = auth.uid() OR public.is_coordenador())
+    WITH CHECK (docente_id = auth.uid() OR public.is_coordenador());
 
 -- Policies: alunos_governanca
 DROP POLICY IF EXISTS "Docente acessa seus alunos e Coordenação tem visão global" ON public.alunos_governanca;

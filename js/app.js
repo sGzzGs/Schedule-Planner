@@ -32,6 +32,181 @@ function atualizarIndicadorSincroniaNuvem(status, detail) {
 }
 window.atualizarIndicadorSincroniaNuvem = atualizarIndicadorSincroniaNuvem;
 
+// ============================================================================
+// GERENCIAMENTO DE TIMINGS SEPARADOS: LOCAL (1s) E NUVEM (4s LAZY POR PAUSA)
+// ============================================================================
+let _dirtyLocal = false;
+let _dirtyCloud = false;
+let _localSaveTimer = null;
+let _cloudSyncTimer = null;
+let _cloudSyncInFlight = false;
+let _exitTriggersInitialized = false;
+
+/**
+ * Atualiza o ícone de status do salvamento local (somente contorno: cinza = pendente, preto = salvo).
+ * @param {'pending'|'synced'} status
+ */
+function atualizarIndicadorSalvamentoLocal(status) {
+  const el = document.getElementById('btn-local-sync-status');
+  if (!el) return;
+  el.classList.remove('is-synced', 'is-pending');
+  if (status === 'pending') {
+    el.classList.add('is-pending');
+    el.setAttribute('aria-label', 'Alterações locais pendentes de gravação');
+  } else {
+    el.classList.add('is-synced');
+    el.setAttribute('aria-label', 'Alterações salvas localmente no navegador');
+  }
+}
+window.atualizarIndicadorSalvamentoLocal = atualizarIndicadorSalvamentoLocal;
+
+function _ensureExitSyncTriggers() {
+  if (_exitTriggersInitialized || typeof window === 'undefined') return;
+  _exitTriggersInitialized = true;
+
+  const flushOnExit = () => {
+    if (_dirtyLocal && typeof autoSaveActiveTurma === 'function') {
+      if (_localSaveTimer) {
+        clearTimeout(_localSaveTimer);
+        _localSaveTimer = null;
+      }
+      autoSaveActiveTurma({ skipCloud: true });
+      _dirtyLocal = false;
+      atualizarIndicadorSalvamentoLocal('synced');
+      if (typeof window.recordLocalSave === 'function') {
+        window.recordLocalSave();
+      }
+    }
+    if (_dirtyCloud && window.authService?.client && window.authService?.currentUser) {
+      flushCloudSyncNow();
+    }
+  };
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) flushOnExit();
+    });
+  }
+  window.addEventListener('beforeunload', flushOnExit);
+}
+
+/**
+ * Agenda salvamento local com debounce curto (1000ms) após pausa na edição.
+ */
+function scheduleLocalSave() {
+  _ensureExitSyncTriggers();
+  _dirtyLocal = true;
+  atualizarIndicadorSalvamentoLocal('pending');
+
+  if (_localSaveTimer) clearTimeout(_localSaveTimer);
+  _localSaveTimer = setTimeout(() => {
+    _localSaveTimer = null;
+    if (!_dirtyLocal) return;
+    if (typeof autoSaveActiveTurma === 'function') {
+      autoSaveActiveTurma({ skipCloud: true });
+    }
+    _dirtyLocal = false;
+    atualizarIndicadorSalvamentoLocal('synced');
+    if (typeof window.recordLocalSave === 'function') {
+      window.recordLocalSave();
+    }
+  }, 1000);
+}
+window.scheduleLocalSave = scheduleLocalSave;
+
+/**
+ * Agenda sincronização na nuvem (4000ms) somente quando houver alterações pendentes.
+ * Zero requisições são disparadas enquanto o usuário permanecer ocioso.
+ */
+function scheduleCloudSync() {
+  _ensureExitSyncTriggers();
+  _dirtyCloud = true;
+
+  const auth = window.authService;
+  if (!auth?.client || !auth?.currentUser?.id) {
+    atualizarIndicadorSincroniaNuvem('offline');
+    return;
+  }
+
+  atualizarIndicadorSincroniaNuvem('pending');
+
+  if (_cloudSyncTimer) clearTimeout(_cloudSyncTimer);
+  _cloudSyncTimer = setTimeout(() => {
+    _cloudSyncTimer = null;
+    if (!_dirtyCloud) return;
+    flushCloudSyncNow();
+  }, 4000);
+}
+window.scheduleCloudSync = scheduleCloudSync;
+
+/**
+ * Executa 1 única requisição consolidada para a nuvem (frequências + turma ativa) se houver pendências.
+ */
+async function flushCloudSyncNow() {
+  if (_cloudSyncTimer) {
+    clearTimeout(_cloudSyncTimer);
+    _cloudSyncTimer = null;
+  }
+
+  const auth = window.authService;
+  const client = auth?.client;
+  const user = auth?.currentUser;
+
+  if (!client || !user || !user.id) {
+    atualizarIndicadorSincroniaNuvem('offline');
+    return { success: false, reason: 'offline_or_guest' };
+  }
+
+  if (_cloudSyncInFlight) {
+    return { success: false, reason: 'in_flight' };
+  }
+
+  const codTurma = (typeof CompState !== 'undefined' && CompState?.turmaInfo?.turma)
+    ? CompState.turmaInfo.turma
+    : (typeof document !== 'undefined' ? document.getElementById('codigoTurma')?.value?.trim() : '');
+
+  if (!codTurma) {
+    _dirtyCloud = false;
+    atualizarIndicadorSincroniaNuvem('synced');
+    return { success: true, reason: 'no_turma' };
+  }
+
+  _cloudSyncInFlight = true;
+  atualizarIndicadorSincroniaNuvem('syncing');
+
+  try {
+    if (window.attendanceSyncQueue && typeof window.attendanceSyncQueue.flush === 'function') {
+      await window.attendanceSyncQueue.flush();
+    }
+
+    const formData = typeof getFormData === 'function' ? getFormData() : {};
+    const savedModels = typeof getSavedModels === 'function' ? getSavedModels() : {};
+    const payloadCompleto = {
+      ...(savedModels[codTurma] || {}),
+      ...formData,
+      codigoTurma: codTurma
+    };
+
+    const res = await salvarTurmaSupabaseSeguro(user.id, codTurma, payloadCompleto.nomeCurso || '', payloadCompleto);
+    if (res.success) {
+      _dirtyCloud = false;
+      atualizarIndicadorSincroniaNuvem('synced');
+      return { success: true };
+    } else {
+      atualizarIndicadorSincroniaNuvem('error');
+      return { success: false, error: res.error };
+    }
+  } catch (err) {
+    console.warn('[CloudSync] Falha ao sincronizar em lote:', err);
+    atualizarIndicadorSincroniaNuvem('error');
+    return { success: false, error: err };
+  } finally {
+    _cloudSyncInFlight = false;
+  }
+}
+window.flushCloudSyncNow = flushCloudSyncNow;
+window._isCloudSyncDirty = () => _dirtyCloud;
+
 /**
  * Realiza checagem de integridade ativa dos dados locais contra a nuvem (Supabase)
  * e exibe o Toast correspondente (SCO58-d)
@@ -163,9 +338,18 @@ async function executarSalvarGeralTurma() {
       return;
     }
 
+    if (_localSaveTimer) {
+      clearTimeout(_localSaveTimer);
+      _localSaveTimer = null;
+    }
+    if (_cloudSyncTimer) {
+      clearTimeout(_cloudSyncTimer);
+      _cloudSyncTimer = null;
+    }
+
     // 1. Salva diário e faltas da Compensação primeiro (garante que CompState e storage local estejam sincronizados)
     if (typeof compSalvarTurmaAtualStorage === 'function') {
-      compSalvarTurmaAtualStorage();
+      compSalvarTurmaAtualStorage({ skipCloud: true });
     }
 
     // 2. Salva rascunho e modelo do Cronograma e descarrega fila de frequências (SCO57-d)
@@ -173,7 +357,7 @@ async function executarSalvarGeralTurma() {
       await window.attendanceSyncQueue.flush();
     }
     if (typeof autoSaveActiveTurma === 'function') {
-      autoSaveActiveTurma();
+      autoSaveActiveTurma({ skipCloud: true });
     }
 
     // 3. Monta o payload definitivo garantindo discentes e chamadas
@@ -222,6 +406,8 @@ async function executarSalvarGeralTurma() {
     if (typeof saveModels === 'function') {
       saveModels(savedModels);
     }
+    _dirtyLocal = false;
+    atualizarIndicadorSalvamentoLocal('synced');
     if (typeof window.recordLocalSave === 'function') {
       window.recordLocalSave();
     }
@@ -231,6 +417,7 @@ async function executarSalvarGeralTurma() {
     if (user && window.authService?.client) {
       const res = await salvarTurmaSupabaseSeguro(user.id, codTurma, formData.nomeCurso || '', payloadCompleto);
       if (res.success) {
+        _dirtyCloud = false;
         cloudMsg = ' e sincronizado na Nuvem (Supabase)';
         if (typeof window.atualizarIndicadorSincroniaNuvem === 'function') {
           window.atualizarIndicadorSincroniaNuvem('synced');
@@ -243,6 +430,9 @@ async function executarSalvarGeralTurma() {
       }
     } else {
       cloudMsg = ' (Salvo no Navegador)';
+      if (typeof window.atualizarIndicadorSincroniaNuvem === 'function') {
+        window.atualizarIndicadorSincroniaNuvem('offline');
+      }
     }
 
     const qtdAlunos = Array.isArray(payloadCompleto.alunos) ? payloadCompleto.alunos.length : 0;
@@ -270,43 +460,63 @@ window.executarSalvarGeralTurma = executarSalvarGeralTurma;
 
 
 /**
- * Salva com garantia absoluta no Supabase Cloud (executa verificação de existência para contornar ausência de constraint UNIQUE)
+ * Salva com garantia absoluta no Supabase Cloud (upsert atômico com fallback seguro)
  */
 async function salvarTurmaSupabaseSeguro(userId, codTurma, nomeCurso, dadosCompletos) {
   if (!window.authService?.client || !userId || !codTurma) return { success: false, reason: 'offline_or_invalid' };
   try {
     const client = window.authService.client;
-    // 1. Checa se a turma já existe para este docente
-    const { data: existing, error: checkErr } = await client
+    const nowIso = new Date().toISOString();
+
+    // 1. Tenta upsert atômico usando a constraint UNIQUE (docente_id, codigo_turma)
+    const { error: upsertErr } = await client
+      .from('turmas_docente')
+      .upsert({
+        docente_id: userId,
+        codigo_turma: codTurma,
+        nome_curso: nomeCurso || '',
+        unidade_curricular: dadosCompletos?.unidadeCurricular || '',
+        dados: dadosCompletos,
+        atualizado_em: nowIso
+      }, { onConflict: 'docente_id, codigo_turma' });
+
+    if (!upsertErr) {
+      return { success: true, action: 'upserted' };
+    }
+
+    // 2. Fallback caso a base ainda não possua a constraint UNIQUE aplicada
+    const { data: existingRows } = await client
       .from('turmas_docente')
       .select('id')
       .eq('docente_id', userId)
       .eq('codigo_turma', codTurma)
-      .maybeSingle();
+      .order('atualizado_em', { ascending: false })
+      .limit(1);
 
+    const existing = Array.isArray(existingRows) ? existingRows[0] : null;
     if (existing && existing.id) {
-      // 2. Atualiza registro existente
       const { error: updErr } = await client
         .from('turmas_docente')
         .update({
           nome_curso: nomeCurso || '',
+          unidade_curricular: dadosCompletos?.unidadeCurricular || '',
           dados: dadosCompletos,
-          atualizado_em: new Date().toISOString()
+          atualizado_em: nowIso
         })
         .eq('id', existing.id);
 
       if (updErr) throw updErr;
       return { success: true, action: 'updated' };
     } else {
-      // 3. Insere novo registro
       const { error: insErr } = await client
         .from('turmas_docente')
         .insert({
           docente_id: userId,
           codigo_turma: codTurma,
           nome_curso: nomeCurso || '',
+          unidade_curricular: dadosCompletos?.unidadeCurricular || '',
           dados: dadosCompletos,
-          atualizado_em: new Date().toISOString()
+          atualizado_em: nowIso
         });
 
       if (insErr) throw insErr;
@@ -550,27 +760,19 @@ function saveCurrentModel() {
 
   saved[formData.codigoTurma] = formData;
   saveModels(saved);
+  _dirtyLocal = false;
+  atualizarIndicadorSalvamentoLocal('synced');
+  if (typeof window.recordLocalSave === 'function') {
+    window.recordLocalSave();
+  }
   populatePresetDropdown();
 
   const select = document.getElementById("presetSelect");
   if (select) {
     select.value = "SAVED_" + formData.codigoTurma;
   }
-  // Sincronização em tempo real com o perfil online (Supabase) quando logado
-  if (typeof window !== 'undefined' && window.authService?.client && window.authService.currentUser) {
-    const user = window.authService.currentUser;
-    window.authService.client.from('turmas_docente').upsert({
-      docente_id: user.id,
-      codigo_turma: formData.codigoTurma,
-      nome_curso: formData.nomeCurso || '',
-      unidade_curricular: formData.unidadeCurricular || '',
-      dados: formData,
-      atualizado_em: new Date().toISOString()
-    }, { onConflict: 'docente_id, codigo_turma' }).then(({ error }) => {
-      if (error) console.warn('[CloudSync] Erro ao sincronizar turma no Supabase:', error);
-      else console.log('[CloudSync] Turma sincronizada em tempo real no Supabase:', formData.codigoTurma);
-    });
-  }
+  // Agenda sincronização em nuvem por pausa (4s) sem disparar requisição imediata em duplicidade
+  scheduleCloudSync();
   alert(`Modelo "${formData.codigoTurma}" salvo com sucesso!`);
 }
 
@@ -937,8 +1139,11 @@ function exportProfile() {
       saved[key].observacoesPorDia = JSON.parse(JSON.stringify(turmasComp[key].observacoesPorDia || {}));
       saved[key].manualFlagAlunos = JSON.parse(JSON.stringify(turmasComp[key].manualFlagAlunos || {}));
       saved[key].evadidosPorAluno = JSON.parse(JSON.stringify(turmasComp[key].evadidosPorAluno || {}));
+      saved[key].coordenacao = JSON.parse(JSON.stringify(turmasComp[key].coordenacao || {}));
       saved[key].coordenacaoPorAluno = JSON.parse(JSON.stringify(turmasComp[key].coordenacaoPorAluno || {}));
       saved[key].conteudoProgramaticoPorDia = JSON.parse(JSON.stringify(turmasComp[key].conteudoProgramaticoPorDia || {}));
+      saved[key].ultimasFaltasImpressas = JSON.parse(JSON.stringify(turmasComp[key].ultimasFaltasImpressas || {}));
+      if (turmasComp[key].subViewDiario) saved[key].subViewDiario = turmasComp[key].subViewDiario;
     } else if (key === turmaAtivaCod && alunosAtivos.length > 0) {
       saved[key].alunos = alunosAtivos;
       saved[key].ordemFisicaAlunos = ordemFisicaAtiva;
@@ -1053,294 +1258,350 @@ function exportProfile() {
 }
 
 // 4.4 IMPORTAR PERFIL (COMPATIBILIDADE UNIVERSAL V3.0 E RETROCOMPATIBILIDADE TOTAL COM VERSÕES LEGADAS)
-function importProfile(event) {
-  const file = event.target?.files?.[0];
-  if (!file) return;
+async function importProfileFromFile(file) {
+  if (!file) return { ok: false, message: "Nenhum arquivo selecionado." };
+  try {
+    const content = await file.text();
+    const parsed = JSON.parse(content);
+    return importProfileData(parsed);
+  } catch (err) {
+    console.error("Erro na importação da configuração:", err);
+    return { ok: false, message: "Erro ao importar o arquivo de configuração: " + err.message };
+  }
+}
 
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const content = e.target.result;
-      const parsed = JSON.parse(content);
+function importProfileData(parsed) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false, message: "O arquivo selecionado não contém um formato de configuração válido." };
+  }
 
-      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new Error("O arquivo selecionado não contém um formato de configuração válido.");
+  // Identifica se é o formato Universal v3.0, backup antigo do balão (savedModels) ou Legado V1/V2
+  const isConfigCompleta = parsed._tipo === "CONFIGURACAO_COMPLETA_SENAI" || !!(parsed.cronograma && (parsed.compensacao || parsed.calendario));
+  const isLegacyBalloonBackup = !isConfigCompleta && !!(parsed.savedModels && typeof parsed.savedModels === "object");
+
+  if (isConfigCompleta) {
+    // ====================================================================
+    // FLUXO V3.0: RESTAURAÇÃO COMPLETA UNIVERSAL (ABAS 1, 2 E 3)
+    // ====================================================================
+
+    // 1. Tema e Layout
+    const temaImportado = parsed.tema || "solarized";
+    if (typeof applyTheme === "function") applyTheme(temaImportado);
+    localStorage.setItem("theme", temaImportado);
+    const themeSelector = document.getElementById("theme-selector");
+    if (themeSelector) themeSelector.value = temaImportado;
+
+    if (parsed.sidebarWidth) {
+      localStorage.setItem("senai_panels_sidebar_width", parsed.sidebarWidth);
+      document.documentElement.style.setProperty("--sidebar-width", `${parsed.sidebarWidth}px`);
+    }
+
+    // 2. Aba 1 - Cronograma: Horários Rápidos
+    const hList = parsed.cronograma?.horariosRapidos || parsed.horariosRapidos;
+    if (Array.isArray(hList) && hList.length > 0) {
+      saveCustomHorarios(hList);
+      populateHorarioPresetDropdown();
+    }
+
+    // 3. Aba 2 - Compensação de Ausências & Diário Físico (Restauração Imediata das Turmas e Alunos)
+    const compPayload = parsed.compensacao || { turmasCompensacao: parsed.compensacoes || parsed.turmasCompensacao || {} };
+    if (typeof compImportarDadosCompletos === "function") {
+      try {
+        compImportarDadosCompletos(compPayload);
+      } catch (errC) {
+        console.warn("Erro ao restaurar compensações:", errC);
       }
-
-      // Identifica se é o formato Universal v3.0 ou Legado
-      const isConfigCompleta = parsed._tipo === "CONFIGURACAO_COMPLETA_SENAI" || !!(parsed.cronograma && (parsed.compensacao || parsed.calendario));
-
-      if (isConfigCompleta) {
-        // ====================================================================
-        // FLUXO V3.0: RESTAURAÇÃO COMPLETA UNIVERSAL (ABAS 1, 2 E 3)
-        // ====================================================================
-
-        // 1. Tema e Layout
-        const temaImportado = parsed.tema || "solarized";
-        if (typeof applyTheme === "function") applyTheme(temaImportado);
-        localStorage.setItem("theme", temaImportado);
-        const themeSelector = document.getElementById("theme-selector");
-        if (themeSelector) themeSelector.value = temaImportado;
-
-        if (parsed.sidebarWidth) {
-          localStorage.setItem("senai_panels_sidebar_width", parsed.sidebarWidth);
-          document.documentElement.style.setProperty("--sidebar-width", `${parsed.sidebarWidth}px`);
-        }
-
-        // 2. Aba 1 - Cronograma: Horários Rápidos
-        const hList = parsed.cronograma?.horariosRapidos || parsed.horariosRapidos;
-        if (Array.isArray(hList) && hList.length > 0) {
-          saveCustomHorarios(hList);
-          populateHorarioPresetDropdown();
-        }
-
-        // 3. Aba 2 - Compensação de Ausências & Diário Físico (Restauração Imediata das Turmas e Alunos)
-        const compPayload = parsed.compensacao || { turmasCompensacao: parsed.compensacoes || parsed.turmasCompensacao || {} };
-        if (typeof compImportarDadosCompletos === "function") {
-          try {
-            compImportarDadosCompletos(compPayload);
-          } catch (errC) {
-            console.warn("Erro ao restaurar compensações:", errC);
-          }
-        } else {
-          const dadosComp = parsed.compensacao?.turmasCompensacao || parsed.compensacoes;
-          if (dadosComp && typeof dadosComp === "object") {
-            try {
-              const rawAtual = (typeof getCompStorageKey === "function" ? localStorage.getItem(getCompStorageKey()) : localStorage.getItem("SENAI_COMP_TURMAS_DATA"));
-              const bancoAtual = rawAtual ? JSON.parse(rawAtual) : {};
-              const bancoMesclado = { ...bancoAtual, ...dadosComp };
-              setCompStorageItem( JSON.stringify(bancoMesclado));
-            } catch (errC) {
-              console.warn("Erro ao mesclar turmas de compensação:", errC);
-            }
-          }
-
-          if (parsed.compensacao?.parecerCoordenacao) {
-            localStorage.setItem("SENAI_COMP_COORD_PARECER", parsed.compensacao.parecerCoordenacao);
-          }
-          if (parsed.compensacao?.conteudoProgramatico) {
-            localStorage.setItem("SENAI_COMP_CONTEUDO_DATA", JSON.stringify(parsed.compensacao.conteudoProgramatico));
-          }
-          if (parsed.compensacao?.colAlunoWidth) {
-            localStorage.setItem("SENAI_COMP_COL_ALUNO_WIDTH", String(parsed.compensacao.colAlunoWidth));
-            document.documentElement.style.setProperty("--comp-col-aluno-width", `${parsed.compensacao.colAlunoWidth}px`);
-          }
-        }
-
-        // 4. Aba 1 - Cronograma: Modelos Salvos (com alunos vinculados)
-        const turmasFonte = parsed.cronograma?.modelos || parsed.turmas || {};
-        const currentSaved = getSavedModels();
-        let totalModelos = 0;
-        let primeiroModeloKey = null;
-
+    } else {
+      const dadosComp = parsed.compensacao?.turmasCompensacao || parsed.compensacoes;
+      if (dadosComp && typeof dadosComp === "object") {
         try {
           const rawAtual = (typeof getCompStorageKey === "function" ? localStorage.getItem(getCompStorageKey()) : localStorage.getItem("SENAI_COMP_TURMAS_DATA"));
           const bancoAtual = rawAtual ? JSON.parse(rawAtual) : {};
-          for (const [key, modelData] of Object.entries(turmasFonte)) {
-            if (modelData && typeof modelData === "object" && (modelData.codigoTurma || modelData.nomeCurso)) {
-              const k = modelData.codigoTurma || key;
-              currentSaved[k] = modelData;
-              if (!primeiroModeloKey) primeiroModeloKey = k;
-              totalModelos++;
-
-              // Se o modelo trouxer alunos, vincula ao banco persistente de compensação
-              if (Array.isArray(modelData.alunos) && modelData.alunos.length > 0) {
-                if (!bancoAtual[k]) bancoAtual[k] = { alunos: [] };
-                bancoAtual[k].alunos = [...modelData.alunos];
-                bancoAtual[k].ordemFisicaAlunos = Array.isArray(modelData.ordemFisicaAlunos) ? [...modelData.ordemFisicaAlunos] : [...modelData.alunos];
-                if (modelData.faltasPorAluno) bancoAtual[k].faltasPorAluno = { ...modelData.faltasPorAluno };
-                if (modelData.overrides) bancoAtual[k].overrides = { ...modelData.overrides };
-                if (modelData.observacoesPorDia) bancoAtual[k].observacoesPorDia = { ...modelData.observacoesPorDia };
-                if (modelData.manualFlagAlunos) bancoAtual[k].manualFlagAlunos = { ...modelData.manualFlagAlunos };
-                if (modelData.evadidosPorAluno) bancoAtual[k].evadidosPorAluno = { ...modelData.evadidosPorAluno };
-                if (modelData.coordenacaoPorAluno) bancoAtual[k].coordenacaoPorAluno = { ...modelData.coordenacaoPorAluno };
-                if (modelData.conteudoProgramaticoPorDia) bancoAtual[k].conteudoProgramaticoPorDia = { ...modelData.conteudoProgramaticoPorDia };
-              }
-            }
-          }
-          setCompStorageItem( JSON.stringify(bancoAtual));
-        } catch (_) {}
-        saveModels(currentSaved);
-        populatePresetDropdown();
-
-        // 5. Aba 1 - Cronograma: Dados do Formulário Ativo e Overrides
-        const formAtivo = parsed.cronograma?.dadosFormulario || parsed.dadosFormulario;
-        if (formAtivo && typeof formAtivo === "object") {
-          fillFormData(formAtivo);
-          try {
-            localStorage.setItem("SENAI_CRONOGRAMA_DRAFT", JSON.stringify(formAtivo));
-          } catch (_) {}
-        } else if (primeiroModeloKey) {
-          const select = document.getElementById("presetSelect");
-          if (select) select.value = "SAVED_" + primeiroModeloKey;
-          applyPreset("SAVED_" + primeiroModeloKey);
+          const bancoMesclado = { ...bancoAtual, ...dadosComp };
+          setCompStorageItem(JSON.stringify(bancoMesclado));
+        } catch (errC) {
+          console.warn("Erro ao mesclar turmas de compensação:", errC);
         }
-
-        // Restaura alunos do nível raiz caso existam e a turma ativa não possua alunos
-        if (Array.isArray(parsed.alunos) && parsed.alunos.length > 0) {
-          if (typeof CompState !== "undefined" && CompState && (!CompState.alunos || CompState.alunos.length === 0)) {
-            CompState.alunos = [...parsed.alunos];
-            CompState.ordemFisicaAlunos = Array.isArray(parsed.ordemFisicaAlunos) ? [...parsed.ordemFisicaAlunos] : [...parsed.alunos];
-            if (parsed.faltasPorAluno) CompState.faltasPorAluno = { ...parsed.faltasPorAluno };
-            if (typeof compSalvarTurmaAtualStorage === "function") {
-              compSalvarTurmaAtualStorage();
-            }
-          }
-        }
-
-        const overridesCron = parsed.cronograma?.overrides;
-        if (overridesCron && typeof overridesCron === "object") {
-          if (overridesCron.manualDateOverrides) {
-            manualDateOverrides = { ...overridesCron.manualDateOverrides };
-          }
-          if (Array.isArray(overridesCron.inactiveDates)) {
-            inactiveDateKeys = new Set(overridesCron.inactiveDates);
-          }
-          if (overridesCron.customLessons) {
-            lessonCustomizations = { ...overridesCron.customLessons };
-          }
-          renderManualDatesList();
-          updatePreview(true);
-        }
-
-        if (typeof window.CompState === "object" && window.CompState) {
-          window.CompState.ultimaTurmaCarregada = null;
-        }
-        if (typeof compSincronizarAbaMae === "function") compSincronizarAbaMae();
-        if (typeof compRenderizarDiario === "function") compRenderizarDiario();
-        if (typeof compRenderizarVariaveis === "function") compRenderizarVariaveis();
-
-        // 6. Aba 3 - Calendário e Feriados Universais
-        const modsCal = parsed.calendario?.modificacoesUsuario;
-        if (modsCal && typeof holidayService !== "undefined" && typeof holidayService.aplicarModificacoesUsuario === "function") {
-          holidayService.aplicarModificacoesUsuario(modsCal);
-          if (typeof calRenderizar === "function") calRenderizar();
-          updatePreview(true);
-        }
-
-        alert(`Configuração Completa do Sistema (V.03) importada com sucesso!\n\n• ${totalModelos} modelo(s) de cronograma carregado(s)\n• Diário de compensação, diário físico e faltas restaurados com sucesso\n• Calendário e feriados universais restaurados\n• Tema "${temaImportado}" aplicado`);
-
-      } else {
-        // ====================================================================
-        // FLUXO LEGADO: RETROCOMPATIBILIDADE ESTRITA COM VERSÕES ANTIGAS
-        // Carrega as informações das turmas e ignora as demais configurações
-        // ====================================================================
-
-        // Restaura compensações se presentes no arquivo legado ANTES de renderizar
-        const dadosCompLegado = parsed.compensacao || (parsed.compensacoes ? { turmasCompensacao: parsed.compensacoes } : null);
-        if (dadosCompLegado) {
-          if (typeof compImportarDadosCompletos === "function") {
-            compImportarDadosCompletos(dadosCompLegado);
-          } else {
-            try {
-              const rawAtual = (typeof getCompStorageKey === "function" ? localStorage.getItem(getCompStorageKey()) : localStorage.getItem("SENAI_COMP_TURMAS_DATA"));
-              const bancoAtual = rawAtual ? JSON.parse(rawAtual) : {};
-              const bancoMesclado = { ...bancoAtual, ...(dadosCompLegado.turmasCompensacao || dadosCompLegado) };
-              setCompStorageItem( JSON.stringify(bancoMesclado));
-            } catch (_) {}
-          }
-        }
-
-        const turmasFonte = (parsed.turmas && typeof parsed.turmas === "object") ? parsed.turmas : parsed;
-        const currentSaved = getSavedModels();
-        let importedCount = 0;
-        let firstImportedKey = null;
-
-        for (const [key, modelData] of Object.entries(turmasFonte)) {
-          // Ignora campos de controle, metadados ou propriedades não relacionadas a modelos de turma
-          if (
-            key.startsWith("_") ||
-            key === "tema" ||
-            key === "theme" ||
-            key === "versao" ||
-            key === "exportadoEm" ||
-            key === "horariosRapidos" ||
-            key === "horarios" ||
-            key === "dadosFormulario" ||
-            key === "compensacoes" ||
-            key === "sidebarWidth"
-          ) {
-            continue;
-          }
-
-          if (modelData && typeof modelData === "object" && (modelData.codigoTurma || modelData.nomeCurso)) {
-            const turmaKey = modelData.codigoTurma || key;
-            currentSaved[turmaKey] = modelData;
-            if (!firstImportedKey) firstImportedKey = turmaKey;
-            importedCount++;
-          }
-        }
-
-        saveModels(currentSaved);
-        populatePresetDropdown();
-
-        // Restaura tema se presente no arquivo legado
-        const temaImportado = parsed.tema || parsed.theme;
-        if (temaImportado) {
-          applyTheme(temaImportado);
-          localStorage.setItem("theme", temaImportado);
-          const themeSelector = document.getElementById("theme-selector");
-          if (themeSelector) themeSelector.value = temaImportado;
-        }
-
-        // Restaura horários rápidos se presentes no arquivo legado
-        if (Array.isArray(parsed.horariosRapidos)) {
-          saveCustomHorarios(parsed.horariosRapidos);
-          populateHorarioPresetDropdown();
-        }
-
-        // Restaura dados do formulário se houver, ou seleciona o primeiro modelo importado
-        if (parsed.dadosFormulario && typeof parsed.dadosFormulario === "object") {
-          fillFormData(parsed.dadosFormulario);
-          try {
-            localStorage.setItem("SENAI_CRONOGRAMA_DRAFT", JSON.stringify(parsed.dadosFormulario));
-          } catch (_) {}
-        } else if (firstImportedKey) {
-          const select = document.getElementById("presetSelect");
-          if (select) {
-            select.value = "SAVED_" + firstImportedKey;
-          }
-          applyPreset("SAVED_" + firstImportedKey);
-        }
-
-        // Restaura alunos do nível raiz caso existam no arquivo legado
-        if (Array.isArray(parsed.alunos) && parsed.alunos.length > 0) {
-          if (typeof CompState !== "undefined" && CompState) {
-            CompState.alunos = [...parsed.alunos];
-            CompState.ordemFisicaAlunos = Array.isArray(parsed.ordemFisicaAlunos) ? [...parsed.ordemFisicaAlunos] : [...parsed.alunos];
-            if (parsed.faltasPorAluno) CompState.faltasPorAluno = { ...parsed.faltasPorAluno };
-            if (typeof compSalvarTurmaAtualStorage === "function") {
-              compSalvarTurmaAtualStorage();
-            }
-          }
-        }
-
-        if (typeof window.CompState === "object" && window.CompState) {
-          window.CompState.ultimaTurmaCarregada = null;
-        }
-        if (typeof compSincronizarAbaMae === "function") compSincronizarAbaMae();
-        if (typeof compRenderizarDiario === "function") compRenderizarDiario();
-        if (typeof compRenderizarVariaveis === "function") compRenderizarVariaveis();
-
-        // Restaura calendário se presente no arquivo legado
-        if (parsed.calendario?.modificacoesUsuario && typeof holidayService !== "undefined" && typeof holidayService.aplicarModificacoesUsuario === "function") {
-          holidayService.aplicarModificacoesUsuario(parsed.calendario.modificacoesUsuario);
-          if (typeof calRenderizar === "function") calRenderizar();
-          updatePreview(true);
-        }
-
-        alert(`Arquivo legado importado com sucesso!\n\n• ${importedCount} turma(s) carregada(s) para a Aba Cronograma.\n• As configurações das demais abas foram preservadas.`);
       }
-    } catch (err) {
-      console.error("Erro na importação da configuração:", err);
-      alert("Erro ao importar o arquivo de configuração: " + err.message);
-    } finally {
-      // Limpa o valor do input para permitir selecionar o mesmo arquivo novamente se desejar
-      event.target.value = "";
-    }
-  };
 
-  reader.readAsText(file);
+      if (typeof parsed.compensacao?.parecerCoordenacao === "string") {
+        localStorage.setItem("SENAI_COMP_COORD_PARECER", parsed.compensacao.parecerCoordenacao);
+      }
+      if (parsed.compensacao?.conteudoProgramatico) {
+        localStorage.setItem("SENAI_COMP_CONTEUDO_DATA", JSON.stringify(parsed.compensacao.conteudoProgramatico));
+      }
+      if (parsed.compensacao?.colAlunoWidth) {
+        localStorage.setItem("SENAI_COMP_COL_ALUNO_WIDTH", String(parsed.compensacao.colAlunoWidth));
+        document.documentElement.style.setProperty("--comp-col-aluno-width", `${parsed.compensacao.colAlunoWidth}px`);
+      }
+    }
+
+    // 4. Aba 1 - Cronograma: Modelos Salvos (com alunos vinculados)
+    const turmasFonte = parsed.cronograma?.modelos || parsed.turmas || {};
+    const currentSaved = getSavedModels();
+    let totalModelos = 0;
+    let primeiroModeloKey = null;
+
+    try {
+      const rawAtual = (typeof getCompStorageKey === "function" ? localStorage.getItem(getCompStorageKey()) : localStorage.getItem("SENAI_COMP_TURMAS_DATA"));
+      const bancoAtual = rawAtual ? JSON.parse(rawAtual) : {};
+      for (const [key, modelData] of Object.entries(turmasFonte)) {
+        if (modelData && typeof modelData === "object" && (modelData.codigoTurma || modelData.nomeCurso)) {
+          const k = modelData.codigoTurma || key;
+          currentSaved[k] = modelData;
+          if (!primeiroModeloKey) primeiroModeloKey = k;
+          totalModelos++;
+
+          // Se o modelo trouxer alunos, vincula ao banco persistente de compensação
+          if (Array.isArray(modelData.alunos) && modelData.alunos.length > 0) {
+            if (!bancoAtual[k]) bancoAtual[k] = { alunos: [] };
+            bancoAtual[k].alunos = [...modelData.alunos];
+            bancoAtual[k].ordemFisicaAlunos = Array.isArray(modelData.ordemFisicaAlunos) ? [...modelData.ordemFisicaAlunos] : [...modelData.alunos];
+            if (modelData.faltasPorAluno) bancoAtual[k].faltasPorAluno = { ...modelData.faltasPorAluno };
+            if (modelData.overrides) bancoAtual[k].overrides = { ...modelData.overrides };
+            if (modelData.observacoesPorDia) bancoAtual[k].observacoesPorDia = { ...modelData.observacoesPorDia };
+            if (modelData.manualFlagAlunos) bancoAtual[k].manualFlagAlunos = { ...modelData.manualFlagAlunos };
+            if (modelData.evadidosPorAluno) bancoAtual[k].evadidosPorAluno = { ...modelData.evadidosPorAluno };
+            if (modelData.coordenacao) bancoAtual[k].coordenacao = { ...modelData.coordenacao };
+            if (modelData.coordenacaoPorAluno) bancoAtual[k].coordenacaoPorAluno = { ...modelData.coordenacaoPorAluno };
+            if (modelData.conteudoProgramaticoPorDia) bancoAtual[k].conteudoProgramaticoPorDia = { ...modelData.conteudoProgramaticoPorDia };
+            if (modelData.ultimasFaltasImpressas) bancoAtual[k].ultimasFaltasImpressas = { ...modelData.ultimasFaltasImpressas };
+            if (modelData.subViewDiario) bancoAtual[k].subViewDiario = modelData.subViewDiario;
+          }
+        }
+      }
+      setCompStorageItem(JSON.stringify(bancoAtual));
+    } catch (_) {}
+    saveModels(currentSaved);
+    populatePresetDropdown();
+
+    // 5. Aba 1 - Cronograma: Dados do Formulário Ativo e Overrides
+    const formAtivo = parsed.cronograma?.dadosFormulario || parsed.dadosFormulario;
+    if (formAtivo && typeof formAtivo === "object") {
+      fillFormData(formAtivo);
+      try {
+        localStorage.setItem("SENAI_CRONOGRAMA_DRAFT", JSON.stringify(formAtivo));
+      } catch (_) {}
+    } else if (primeiroModeloKey) {
+      const select = document.getElementById("presetSelect");
+      if (select) select.value = "SAVED_" + primeiroModeloKey;
+      applyPreset("SAVED_" + primeiroModeloKey);
+    }
+
+    // Restaura alunos do nível raiz caso existam e a turma ativa não possua alunos
+    if (Array.isArray(parsed.alunos) && parsed.alunos.length > 0) {
+      if (typeof CompState !== "undefined" && CompState && (!CompState.alunos || CompState.alunos.length === 0)) {
+        CompState.alunos = [...parsed.alunos];
+        CompState.ordemFisicaAlunos = Array.isArray(parsed.ordemFisicaAlunos) ? [...parsed.ordemFisicaAlunos] : [...parsed.alunos];
+        if (parsed.faltasPorAluno) CompState.faltasPorAluno = { ...parsed.faltasPorAluno };
+        if (typeof compSalvarTurmaAtualStorage === "function") {
+          compSalvarTurmaAtualStorage();
+        }
+      }
+    }
+
+    const overridesCron = parsed.cronograma?.overrides;
+    if (overridesCron && typeof overridesCron === "object") {
+      if (overridesCron.manualDateOverrides) {
+        manualDateOverrides = { ...overridesCron.manualDateOverrides };
+      }
+      if (Array.isArray(overridesCron.inactiveDates)) {
+        inactiveDateKeys = new Set(overridesCron.inactiveDates);
+      }
+      if (overridesCron.customLessons) {
+        lessonCustomizations = { ...overridesCron.customLessons };
+      }
+      renderManualDatesList();
+      updatePreview(true);
+    }
+
+    if (typeof window.CompState === "object" && window.CompState) {
+      window.CompState.ultimaTurmaCarregada = null;
+    }
+    if (typeof compSincronizarAbaMae === "function") compSincronizarAbaMae();
+    if (typeof compRenderizarDiario === "function") compRenderizarDiario();
+    if (typeof compRenderizarVariaveis === "function") compRenderizarVariaveis();
+
+    // 6. Aba 3 - Calendário e Feriados Universais
+    const modsCal = parsed.calendario?.modificacoesUsuario;
+    if (modsCal && typeof holidayService !== "undefined" && typeof holidayService.aplicarModificacoesUsuario === "function") {
+      holidayService.aplicarModificacoesUsuario(modsCal);
+      if (typeof calRenderizar === "function") calRenderizar();
+      updatePreview(true);
+    }
+
+    return {
+      ok: true,
+      message: `Configuração Completa restaurada (${totalModelos} modelo(s))! Recarregando...`
+    };
+  }
+
+  if (isLegacyBalloonBackup) {
+    // ====================================================================
+    // RETROCOMPATIBILIDADE: Arquivos antigos senai-backup-*.json (savedModels)
+    // ====================================================================
+    const temaImportado = parsed.theme || parsed.tema;
+    if (temaImportado) {
+      if (typeof applyTheme === "function") applyTheme(temaImportado);
+      localStorage.setItem("theme", temaImportado);
+      const themeSelector = document.getElementById("theme-selector");
+      if (themeSelector) themeSelector.value = temaImportado;
+    }
+
+    if (parsed.sidebarWidth) {
+      localStorage.setItem("senai_panels_sidebar_width", String(parsed.sidebarWidth));
+      document.documentElement.style.setProperty("--sidebar-width", `${parsed.sidebarWidth}px`);
+    }
+
+    if (Array.isArray(parsed.customHorarios)) {
+      saveCustomHorarios(parsed.customHorarios);
+      populateHorarioPresetDropdown();
+    }
+
+    if (typeof compImportarDadosCompletos === "function") {
+      compImportarDadosCompletos({
+        turmasCompensacao: parsed.turmasCompensacao || {},
+        parecerCoordenacao: parsed.parecerCoordenacao,
+        conteudoProgramatico: parsed.conteudoProgramatico,
+        colAlunoWidth: parsed.colAlunoWidth
+      });
+    }
+
+    const currentSaved = getSavedModels();
+    let totalModelos = 0;
+    for (const [key, modelData] of Object.entries(parsed.savedModels)) {
+      if (modelData && typeof modelData === "object") {
+        const k = modelData.codigoTurma || key;
+        currentSaved[k] = modelData;
+        totalModelos++;
+      }
+    }
+    saveModels(currentSaved);
+    populatePresetDropdown();
+
+    if (parsed.holidayCustomizations && typeof holidayService !== "undefined" && typeof holidayService.aplicarModificacoesUsuario === "function") {
+      holidayService.aplicarModificacoesUsuario(parsed.holidayCustomizations);
+      if (typeof calRenderizar === "function") calRenderizar();
+      updatePreview(true);
+    }
+
+    return {
+      ok: true,
+      message: `Backup legado restaurado (${totalModelos} modelo(s))! Recarregando...`
+    };
+  }
+
+  // ====================================================================
+  // FLUXO LEGADO V1/V2: RETROCOMPATIBILIDADE ESTRITA COM VERSÕES ANTIGAS
+  // ====================================================================
+  const dadosCompLegado = parsed.compensacao || (parsed.compensacoes ? { turmasCompensacao: parsed.compensacoes } : null);
+  if (dadosCompLegado) {
+    if (typeof compImportarDadosCompletos === "function") {
+      compImportarDadosCompletos(dadosCompLegado);
+    } else {
+      try {
+        const rawAtual = (typeof getCompStorageKey === "function" ? localStorage.getItem(getCompStorageKey()) : localStorage.getItem("SENAI_COMP_TURMAS_DATA"));
+        const bancoAtual = rawAtual ? JSON.parse(rawAtual) : {};
+        const bancoMesclado = { ...bancoAtual, ...(dadosCompLegado.turmasCompensacao || dadosCompLegado) };
+        setCompStorageItem(JSON.stringify(bancoMesclado));
+      } catch (_) {}
+    }
+  }
+
+  const turmasFonte = (parsed.turmas && typeof parsed.turmas === "object") ? parsed.turmas : parsed;
+  const currentSaved = getSavedModels();
+  let importedCount = 0;
+  let firstImportedKey = null;
+
+  for (const [key, modelData] of Object.entries(turmasFonte)) {
+    if (
+      key.startsWith("_") ||
+      key === "tema" ||
+      key === "theme" ||
+      key === "versao" ||
+      key === "exportadoEm" ||
+      key === "horariosRapidos" ||
+      key === "horarios" ||
+      key === "dadosFormulario" ||
+      key === "compensacoes" ||
+      key === "sidebarWidth"
+    ) {
+      continue;
+    }
+
+    if (modelData && typeof modelData === "object" && (modelData.codigoTurma || modelData.nomeCurso)) {
+      const turmaKey = modelData.codigoTurma || key;
+      currentSaved[turmaKey] = modelData;
+      if (!firstImportedKey) firstImportedKey = turmaKey;
+      importedCount++;
+    }
+  }
+
+  saveModels(currentSaved);
+  populatePresetDropdown();
+
+  const temaImportado = parsed.tema || parsed.theme;
+  if (temaImportado) {
+    applyTheme(temaImportado);
+    localStorage.setItem("theme", temaImportado);
+    const themeSelector = document.getElementById("theme-selector");
+    if (themeSelector) themeSelector.value = temaImportado;
+  }
+
+  if (Array.isArray(parsed.horariosRapidos)) {
+    saveCustomHorarios(parsed.horariosRapidos);
+    populateHorarioPresetDropdown();
+  }
+
+  if (parsed.dadosFormulario && typeof parsed.dadosFormulario === "object") {
+    fillFormData(parsed.dadosFormulario);
+    try {
+      localStorage.setItem("SENAI_CRONOGRAMA_DRAFT", JSON.stringify(parsed.dadosFormulario));
+    } catch (_) {}
+  } else if (firstImportedKey) {
+    const select = document.getElementById("presetSelect");
+    if (select) {
+      select.value = "SAVED_" + firstImportedKey;
+    }
+    applyPreset("SAVED_" + firstImportedKey);
+  }
+
+  if (Array.isArray(parsed.alunos) && parsed.alunos.length > 0) {
+    if (typeof CompState !== "undefined" && CompState) {
+      CompState.alunos = [...parsed.alunos];
+      CompState.ordemFisicaAlunos = Array.isArray(parsed.ordemFisicaAlunos) ? [...parsed.ordemFisicaAlunos] : [...parsed.alunos];
+      if (parsed.faltasPorAluno) CompState.faltasPorAluno = { ...parsed.faltasPorAluno };
+      if (typeof compSalvarTurmaAtualStorage === "function") {
+        compSalvarTurmaAtualStorage();
+      }
+    }
+  }
+
+  if (typeof window.CompState === "object" && window.CompState) {
+    window.CompState.ultimaTurmaCarregada = null;
+  }
+  if (typeof compSincronizarAbaMae === "function") compSincronizarAbaMae();
+  if (typeof compRenderizarDiario === "function") compRenderizarDiario();
+  if (typeof compRenderizarVariaveis === "function") compRenderizarVariaveis();
+
+  if (parsed.calendario?.modificacoesUsuario && typeof holidayService !== "undefined" && typeof holidayService.aplicarModificacoesUsuario === "function") {
+    holidayService.aplicarModificacoesUsuario(parsed.calendario.modificacoesUsuario);
+    if (typeof calRenderizar === "function") calRenderizar();
+    updatePreview(true);
+  }
+
+  return {
+    ok: true,
+    message: `Arquivo legado importado (${importedCount} turma(s))! Recarregando...`
+  };
+}
+
+async function importProfile(event) {
+  const file = event.target?.files?.[0];
+  if (!file) return;
+  const result = await importProfileFromFile(file);
+  if (event.target) event.target.value = "";
+  alert(result.message);
 }
 
 // FUNÇÕES UTILITÁRIAS PARA CONVERSÃO DE TEMPO
@@ -2634,13 +2895,11 @@ let _draftSaveTimeout = null;
 let _cloudSyncDraftTimeout = null;
 
 function salvarRascunhoFormularioDebounced() {
-  if (_draftSaveTimeout) clearTimeout(_draftSaveTimeout);
-  _draftSaveTimeout = setTimeout(() => {
-    autoSaveActiveTurma();
-  }, 300);
+  scheduleLocalSave();
+  scheduleCloudSync();
 }
 
-function autoSaveActiveTurma() {
+function autoSaveActiveTurma(options = {}) {
   try {
     const draft = getFormData();
     if (!draft || (!draft.codigoTurma && !draft.nomeCurso && !draft.docente)) return;
@@ -2679,19 +2938,12 @@ function autoSaveActiveTurma() {
           ...draft
         };
         saveModels(saved);
-
-        // 3. Sync imediato silencioso com o Supabase Cloud se o usuário estiver logado
-        if (window.authService?.client && user) {
-          if (_cloudSyncDraftTimeout) clearTimeout(_cloudSyncDraftTimeout);
-          _cloudSyncDraftTimeout = setTimeout(async () => {
-            try {
-              await salvarTurmaSupabaseSeguro(user.id, codTurma, draft.nomeCurso || '', saved[codTurma]);
-            } catch (e) {
-              console.warn('[SyncCloud] Falha no auto-save do cronograma:', e);
-            }
-          }, 500);
-        }
       }
+    }
+
+    // 3. Sincronização na nuvem somente via fila unificada de 4s (nunca dispara em 500ms)
+    if (!options.skipCloud) {
+      scheduleCloudSync();
     }
   } catch (e) {
     console.warn('Erro no autoSaveActiveTurma:', e);
@@ -3125,13 +3377,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // 9. Vincular Botões de Ação de Modelos
   document.getElementById("btn-salvar-modelo")?.addEventListener("click", saveCurrentModel);
   document.getElementById("btn-deletar-modelo")?.addEventListener("click", deleteSelectedModel);
-
-  // 10. Vincular Botões de Exportar e Importar Perfil (Troca de PCs)
-  document.getElementById("btn-export-profile")?.addEventListener("click", exportProfile);
-  document.getElementById("btn-import-profile")?.addEventListener("click", () => {
-    document.getElementById("input-import-profile")?.click();
-  });
-  document.getElementById("input-import-profile")?.addEventListener("change", importProfile);
 
 
 
@@ -3707,7 +3952,7 @@ async function revalidateActiveTurmaFromCloud(force = false) {
   if (!codTurma) return;
 
   // Se houver edições pendentes locais ainda na fila de debounce, não sobrescreve
-  if (window.attendanceSyncQueue && window.attendanceSyncQueue.pending && window.attendanceSyncQueue.pending.size > 0) {
+  if (_dirtyCloud || (window.attendanceSyncQueue && window.attendanceSyncQueue.pending && window.attendanceSyncQueue.pending.size > 0)) {
     return;
   }
 
@@ -3770,6 +4015,9 @@ async function revalidateActiveTurmaFromCloud(force = false) {
   }
 }
 window.revalidateActiveTurmaFromCloud = revalidateActiveTurmaFromCloud;
+window.exportProfile = exportProfile;
+window.importProfileFromFile = importProfileFromFile;
+window.importProfileData = importProfileData;
 
 if (typeof window !== 'undefined') {
   window.addEventListener('focus', () => {
