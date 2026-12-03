@@ -1202,7 +1202,7 @@ function compRenderizarLinhasModalReposicao() {
       <tr>
         <td colspan="9" style="text-align:center;padding:22px 14px;color:var(--text-secondary);">
           <div style="font-weight:600;margin-bottom:4px;">Nenhum campo preenchido (saída vazia por padrão na impressão).</div>
-          <div style="font-size:11px;opacity:0.85;">Clique em <strong>+ Adicionar Linha</strong> para digitar manualmente ou <strong>⚡ Carregar Faltas Registradas</strong> para puxar as faltas do diário.</div>
+          <div style="font-size:11px;opacity:0.85;">Clique em <strong>+ Adicionar Linha</strong> para digitar manualmente ou <strong>Carregar Faltas Registradas</strong> para puxar as faltas do diário.</div>
         </td>
       </tr>`;
   } else {
