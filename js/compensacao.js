@@ -847,13 +847,13 @@ function compObterHorasAula(dateKey) {
       if (minAulaOriginal === 60) {
         const minModulo = CompState.minutosModulo || 55;
         const qtdAulas = aula.aulasPorDia || 4;
-        return Math.round(((qtdAulas * minModulo) / 60) * 100) / 100;
+        return (qtdAulas * minModulo) / 60;
       }
     }
-    return Math.round((aula.minutos / 60) * 100) / 100;
+    return aula.minutos / 60;
   }
 
-  return Math.round((aula.horas || 4) * 100) / 100;
+  return aula.horas || 4;
 }
 
 /**
@@ -3292,8 +3292,10 @@ function compDataExtensoBR(dateObj) {
 
 /** Formata número de horas para formato HH:MM */
 function compFormatarHorasParaHHMM(horasDecimais) {
-  const h = Math.floor(horasDecimais);
-  const m = Math.round((horasDecimais - h) * 60);
+  const num = Number(horasDecimais) || 0;
+  const totalMin = Math.round(num * 60);
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
@@ -4597,8 +4599,9 @@ function compRenderizarModoTabela(alunos, dias, chTotal) {
     }
     const freq = Math.max(0, Math.floor(((chTotal - totalFaltasConsolidado) / chTotal) * 100));
     const pctFaltas = Math.min(100, Math.round((totalFaltasConsolidado / chTotal) * 100));
-    const temFalta = totalFaltasConsolidado > 0;
+    const flagStatus = compObterStatusFlagAluno(al, chTotal);
     const isCritico25 = pctFaltas >= 25;
+    const isAtencao10 = pctFaltas >= 10 && pctFaltas < 25;
 
     html += `
       <tr data-aluno="${compEscapeAttr(al)}" class="${isEvadido ? 'comp-row-evadido' : ''}${isModoFisico ? ' comp-row-fisico' : ''}">
@@ -4614,12 +4617,12 @@ function compRenderizarModoTabela(alunos, dias, chTotal) {
                 <i class="fa-solid fa-grip-vertical"></i>
               </button>
             ` : ''}
-            ${temFalta ? (isCritico25 ? `
-              <span class="stitch-icon-warning" title="Atenção Crítica: ${pctFaltas}% de faltas (≥ 25% da carga horária)">
+            ${flagStatus.ativa ? (flagStatus.tipo === 'danger' ? `
+              <span class="stitch-icon-warning" title="${compEscapeAttr(flagStatus.motivo)}">
                 <i class="fa-solid fa-triangle-exclamation"></i>
               </span>
             ` : `
-              <span class="stitch-warning-dot" title="Possui faltas registradas (${pctFaltas}%)">!</span>
+              <span class="stitch-warning-dot" title="${compEscapeAttr(flagStatus.motivo)}">!</span>
             `) : ''}
             <span class="stitch-student-name" title="${compEscapeAttr(al)}">${compEscapeHTML(al)}</span>
             ${isEvadido ? '<span class="stitch-badge-evadido">Evadido</span>' : ''}
@@ -4630,7 +4633,16 @@ function compRenderizarModoTabela(alunos, dias, chTotal) {
           ${totalFaltasConsolidado > 0 ? compFormatarHorasDecimais(totalFaltasConsolidado) : '0h00'}
         </td>
         <td style="text-align: center; font-weight: 700; color: ${freq < 75 ? '#C94A29' : '#4E2A18'};">
-          ${freq}%
+          <span style="display: inline-flex; align-items: center; justify-content: center; gap: 5px;">
+            <span>${freq}%</span>
+            ${isCritico25 ? `
+              <span class="stitch-icon-warning" title="Atenção Crítica: ${pctFaltas}% de faltas (≥ 25% da carga horária)">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </span>
+            ` : (isAtencao10 ? `
+              <span class="stitch-warning-dot" title="Limite de 10% de faltas atingido (${pctFaltas}%)">!</span>
+            ` : '')}
+          </span>
         </td>
         <td style="text-align: center;">
           <div class="stitch-action-group">
