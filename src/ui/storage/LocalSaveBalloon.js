@@ -6,6 +6,47 @@
 import { storageService } from "../../services/storage/StorageService.js";
 
 let autoHideTimer = null;
+let listenersBound = false;
+
+function getLocalSaveElements() {
+  if (typeof document === "undefined") return { wrap: null, balloon: null };
+  const tsEl = document.getElementById("local-save-timestamp");
+  const btnEl = document.getElementById("btn-local-sync-status");
+  const balloon = tsEl?.closest(".pixel-balloon") || btnEl?.closest(".pixel-balloon-wrap")?.querySelector(".pixel-balloon") || null;
+  const wrap = balloon?.closest(".pixel-balloon-wrap") || btnEl?.closest(".pixel-balloon-wrap") || null;
+  return { wrap, balloon };
+}
+
+/**
+ * Fecha o balão de salvamento local imediatamente, limpando foco e timers pendentes.
+ * @param {{ suppressHover?: boolean }} [options]
+ */
+export function hideLocalSaveBalloon({ suppressHover = false } = {}) {
+  if (autoHideTimer) {
+    clearTimeout(autoHideTimer);
+    autoHideTimer = null;
+  }
+  if (typeof document === "undefined") return;
+  const { wrap, balloon } = getLocalSaveElements();
+  if (balloon) {
+    balloon.classList.remove("is-auto-visible");
+    balloon.style.opacity = "";
+    balloon.style.visibility = "";
+    balloon.style.pointerEvents = "";
+  }
+  if (wrap) {
+    wrap.classList.remove("is-balloon-visible");
+    if (document.activeElement && wrap.contains(document.activeElement) && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+    if (suppressHover) {
+      wrap.classList.add("is-balloon-dismissed");
+      wrap.addEventListener("mouseleave", () => {
+        wrap.classList.remove("is-balloon-dismissed");
+      }, { once: true });
+    }
+  }
+}
 
 /**
  * Formata um timestamp ISO para exibição amigável em pt-BR.
@@ -39,23 +80,24 @@ export function updateLocalSaveTimestampUI(isoString = storageService.getLastLoc
  */
 export function showLocalSaveBalloonTemporarily(durationMs = 4000) {
   if (typeof document === "undefined") return;
-  const tsEl = document.getElementById("local-save-timestamp");
-  const balloon = tsEl?.closest(".pixel-balloon");
+  const { wrap, balloon } = getLocalSaveElements();
   if (!balloon) return;
 
+  if (wrap) {
+    wrap.classList.remove("is-balloon-dismissed");
+    wrap.classList.add("is-balloon-visible");
+  }
   balloon.classList.add("is-auto-visible");
-  balloon.style.opacity = "1";
-  balloon.style.visibility = "visible";
-  balloon.style.pointerEvents = "auto";
 
   if (autoHideTimer) clearTimeout(autoHideTimer);
   autoHideTimer = setTimeout(() => {
-    if (!balloon.matches(":hover")) {
-      balloon.classList.remove("is-auto-visible");
-      balloon.style.opacity = "";
-      balloon.style.visibility = "";
-      balloon.style.pointerEvents = "";
+    autoHideTimer = null;
+    const isHovered = typeof balloon.matches === "function" && balloon.matches(":hover");
+    if (isHovered && wrap) {
+      wrap.addEventListener("mouseleave", () => hideLocalSaveBalloon(), { once: true });
+      return;
     }
+    hideLocalSaveBalloon();
   }, durationMs);
 }
 
@@ -67,12 +109,48 @@ export function initLocalSaveBalloon() {
 
   updateLocalSaveTimestampUI();
 
-  window.addEventListener("senai:local-save", (ev) => {
-    const savedAt = ev?.detail?.savedAt || storageService.getLastLocalSave();
-    updateLocalSaveTimestampUI(savedAt);
-    showLocalSaveBalloonTemporarily(4000);
-  });
+  if (typeof document !== "undefined") {
+    const closeBtn = document.getElementById("btn-close-local-save-balloon");
+    if (closeBtn && !closeBtn.dataset.boundClose) {
+      closeBtn.dataset.boundClose = "1";
+      closeBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        hideLocalSaveBalloon({ suppressHover: true });
+      });
+    }
+  }
 
+  if (!listenersBound) {
+    listenersBound = true;
+
+    window.addEventListener("senai:local-save", (ev) => {
+      const savedAt = ev?.detail?.savedAt || storageService.getLastLocalSave();
+      updateLocalSaveTimestampUI(savedAt);
+      showLocalSaveBalloonTemporarily(4000);
+    });
+
+    if (typeof document !== "undefined") {
+      document.addEventListener("pointerdown", (ev) => {
+        const { wrap, balloon } = getLocalSaveElements();
+        if (!wrap || !balloon) return;
+        const isOpen =
+          wrap.classList.contains("is-balloon-visible") ||
+          balloon.classList.contains("is-auto-visible") ||
+          (typeof wrap.matches === "function" && (wrap.matches(":focus-within") || wrap.matches(":hover")));
+        if (isOpen && !wrap.contains(ev.target)) {
+          hideLocalSaveBalloon({ suppressHover: true });
+        }
+      });
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+          hideLocalSaveBalloon({ suppressHover: true });
+        }
+      });
+    }
+  }
+
+  window.hideLocalSaveBalloon = hideLocalSaveBalloon;
   window.recordLocalSave = () => storageService.recordLocalSave();
 
   window.baixarBackupLocal = () => {
