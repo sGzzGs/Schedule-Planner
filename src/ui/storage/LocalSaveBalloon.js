@@ -126,7 +126,6 @@ export function initLocalSaveBalloon() {
     window.addEventListener("senai:local-save", (ev) => {
       const savedAt = ev?.detail?.savedAt || storageService.getLastLocalSave();
       updateLocalSaveTimestampUI(savedAt);
-      showLocalSaveBalloonTemporarily(4000);
     });
 
     if (typeof document !== "undefined") {
