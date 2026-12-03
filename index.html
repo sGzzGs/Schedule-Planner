@@ -1677,151 +1677,188 @@
     </div>
   </div>
 
-  <!-- MODAL/POPOVER DE PERSONALIZAÇÃO PRÉ-IMPRESSÃO: TABELA DE REPOSIÇÃO -->
-  <div id="comp-modal-reposicao-edit" class="day-modal-backdrop" style="display: none;">
-    <div class="day-modal-card comp-modal-reposicao-card" style="max-width: 980px; max-height: 90vh; display: flex; flex-direction: column;" role="dialog" aria-modal="true" aria-labelledby="reposicao-modal-title">
-      <div class="day-modal-header">
-        <div class="day-modal-title-group">
-          <div class="day-modal-icon" style="background: rgba(14, 165, 233, 0.15); color: #0284c7;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+  <!-- MODAL/POPOVER DE PERSONALIZAÇÃO PRÉ-IMPRESSÃO: TABELA DE REPOSIÇÃO (STITCH WARM TIMBER) -->
+  <div id="comp-modal-reposicao-edit" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#352B24]/40 backdrop-blur-[2px] transition-opacity" style="display: none;">
+    <section aria-labelledby="reposicao-modal-title" aria-modal="true" class="w-full max-w-5xl bg-[#fff9ec] border border-[#e8e2d5] rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]" data-purpose="reposition-print-modal" role="dialog">
+      <!-- BEGIN: ModalHeader -->
+      <header class="px-6 py-5 bg-[#faf8f3] border-b border-[#e8e2d5] flex items-start justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 bg-amber-100 border-amber-200 text-amber-700">
+            <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" x2="8" y1="13" y2="13"></line>
+              <line x1="16" x2="8" y1="17" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
           </div>
           <div>
-            <h3 id="reposicao-modal-title" class="day-modal-title">Configurar Reposição & Impressão Oficial</h3>
-            <span id="reposicao-modal-subtitle" class="day-modal-subtitle">Discente • Por padrão os campos saem vazios para impressão</span>
+            <h3 id="reposicao-modal-title" class="text-lg sm:text-xl font-bold text-[#4a2a1a] leading-tight">
+              Configurar Reposição &amp; Impressão Oficial
+            </h3>
+            <span id="reposicao-modal-subtitle" class="text-xs text-[#8d7b6f] block mt-0.5">Discente • Por padrão os campos saem vazios para impressão</span>
           </div>
         </div>
-        <button type="button" id="comp-modal-reposicao-close" class="day-modal-close" title="Fechar">&times;</button>
-      </div>
-
-      <!-- NAVEGAÇÃO POR ABAS INTERNAS DO MODAL -->
-      <div class="comp-modal-tabs-header">
-        <button type="button" class="comp-modal-tab-btn is-active" id="comp-modal-tab-btn-reposicao" onclick="compAlternarAbaModalReposicao('reposicao')">
-          📋 Quadro de Reposição
+        <button type="button" id="comp-modal-reposicao-close" aria-label="Fechar modal" title="Fechar" class="p-2 rounded-full text-[#8d7b6f] hover:text-[#4a2a1a] hover:bg-[#efe9dc] transition-colors">
+          <svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24">
+            <line x1="18" x2="6" y1="6" y2="18"></line>
+            <line x1="6" x2="18" y1="6" y2="18"></line>
+          </svg>
         </button>
-        <button type="button" class="comp-modal-tab-btn" id="comp-modal-tab-btn-coordenacao" onclick="compAlternarAbaModalReposicao('coordenacao')" style="display: none;">
-          🔒 Parecer da Coordenação
-        </button>
-      </div>
+      </header>
+      <!-- END: ModalHeader -->
 
-      <div class="day-modal-body" style="padding: 14px 18px; overflow-y: auto; flex: 1;">
+      <!-- BEGIN: TabNavigation -->
+      <nav aria-label="Navegação do modal" class="comp-modal-tabs-header px-6 py-3.5 bg-[#faf8f3]/70 border-b border-[#e8e2d5] flex flex-wrap items-center gap-2.5 shrink-0">
+        <button type="button" class="comp-modal-tab-btn is-active inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors" id="comp-modal-tab-btn-reposicao" onclick="compAlternarAbaModalReposicao('reposicao')">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Quadro de Reposição</span>
+        </button>
+        <button type="button" class="comp-modal-tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-colors" id="comp-modal-tab-btn-coordenacao" onclick="compAlternarAbaModalReposicao('coordenacao')" style="display: none;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Parecer da Coordenação</span>
+        </button>
+      </nav>
+      <!-- END: TabNavigation -->
+
+      <!-- BEGIN: MainContent -->
+      <div class="p-6 overflow-y-auto flex-1 space-y-5">
         <!-- ABA 1: QUADRO DEMONSTRATIVO DA REPOSIÇÃO -->
-        <div id="comp-modal-tab-content-reposicao" class="comp-modal-tab-content">
-          <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.4;">
-            Por padrão, todos os campos do <strong>Quadro Demonstrativo da Reposição</strong> saem vazios na impressão oficial. Utilize a grade abaixo caso deseje preencher os campos antes de imprimir:
+        <div id="comp-modal-tab-content-reposicao" class="comp-modal-tab-content space-y-4">
+          <p class="text-xs sm:text-sm text-[#8d7b6f] leading-relaxed">
+            O <strong class="font-semibold text-[#4a2a1a]">Quadro Demonstrativo da Reposição</strong> é vazio na impressão. Utilize a grade abaixo caso deseje preencher os campos antes de imprimir:
           </p>
 
-          <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 12px;">
-            <table class="comp-chamada-table" style="width: 100%; font-size: 11px;">
-              <thead>
-                <tr style="background: var(--bg-surface);">
-                  <th style="width: 30px; text-align: center;">#</th>
-                  <th style="width: 110px; text-align: center;">Data Prevista</th>
-                  <th style="width: 65px; text-align: center;">CH</th>
-                  <th style="width: 110px; text-align: center;">Data Falta</th>
-                  <th style="width: 65px; text-align: center;">CH</th>
-                  <th style="width: 110px; text-align: center;">Data Realizada</th>
-                  <th style="width: 65px; text-align: center;">CH</th>
-                  <th style="text-align: left;">Conteúdo Programático Reposto</th>
-                  <th style="width: 36px; text-align: center;">✕</th>
-                </tr>
-              </thead>
-              <tbody id="comp-modal-reposicao-tbody">
-                <!-- Preenchido dinamicamente com as linhas de reposição -->
-              </tbody>
-            </table>
+          <div class="bg-white border border-[#e8e2d5] rounded-xl overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="comp-chamada-table w-full text-left border-collapse" style="font-size: 11.5px;">
+                <thead>
+                  <tr class="bg-[#faf8f3] border-b border-[#e8e2d5] text-[11px] font-bold uppercase tracking-wider text-[#8d7b6f]">
+                    <th class="py-3 px-4 w-10 text-center" scope="col">#</th>
+                    <th class="py-3 px-3 whitespace-nowrap text-center" scope="col">DATA PREVISTA</th>
+                    <th class="py-3 px-3 w-16 whitespace-nowrap text-center" scope="col">CH</th>
+                    <th class="py-3 px-3 whitespace-nowrap text-center" scope="col">DATA FALTA</th>
+                    <th class="py-3 px-3 w-16 whitespace-nowrap text-center" scope="col">CH</th>
+                    <th class="py-3 px-3 whitespace-nowrap text-center" scope="col">DATA REALIZADA</th>
+                    <th class="py-3 px-3 w-16 whitespace-nowrap text-center" scope="col">CH</th>
+                    <th class="py-3 px-3 whitespace-nowrap text-left" scope="col">CONTEÚDO PROGRAMÁTICO REPOSTO</th>
+                    <th class="py-3 px-4 w-10 text-right" scope="col">
+                      <span class="sr-only">Remover</span>
+                      <svg class="w-4 h-4 inline-block text-[#8d7b6f]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody id="comp-modal-reposicao-tbody">
+                  <!-- Preenchido dinamicamente com as linhas de reposição -->
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap;">
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-              <button type="button" id="comp-modal-reposicao-btn-add-row" class="btn btn-secondary btn-sm" style="font-size: 11px;">
+          <div class="pt-1 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button" id="comp-modal-reposicao-btn-add-row" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#efe9dc] text-[#4a2a1a] border border-[#e8e2d5] hover:bg-[#e5decb] transition-colors">
                 + Adicionar Linha
               </button>
-              <button type="button" id="comp-modal-reposicao-btn-carregar-faltas" class="btn btn-secondary btn-sm" style="font-size: 11px;" title="Carregar datas e horas das faltas registradas no diário">
+              <button type="button" id="comp-modal-reposicao-btn-carregar-faltas" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#efe9dc] text-[#4a2a1a] border border-[#e8e2d5] hover:bg-[#e5decb] transition-colors" title="Carregar datas e horas das faltas registradas no diário">
                 Carregar Faltas Registradas
               </button>
-              <button type="button" id="comp-modal-reposicao-btn-limpar" class="btn btn-secondary btn-sm comp-btn-solarized-danger" style="font-size: 11px;" title="Limpar todos os campos (deixar 100% vazio)">
+              <button type="button" id="comp-modal-reposicao-btn-limpar" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-white text-red-600 border border-red-300 hover:bg-red-50 transition-colors" title="Limpar todos os campos (deixar 100% vazio)">
                 Limpar Campos
               </button>
-              <button type="button" id="comp-modal-reposicao-btn-conteudo" class="btn btn-secondary btn-sm" style="font-size: 11px;" title="Configurar conteúdo programático dos dias letivos">
-                Conteúdo Programático
+              <button type="button" id="comp-modal-reposicao-btn-conteudo" class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#efe9dc] text-[#4a2a1a] border border-[#e8e2d5] hover:bg-[#e5decb] transition-colors" title="Configurar conteúdo programático dos dias letivos">
+                Conteúdo Programático das Faltas Registradas
               </button>
             </div>
-            <div style="display: flex; gap: 14px; font-size: 11.5px; font-weight: 700; flex-wrap: wrap; color: var(--text-primary);">
-              <span>Previsto: <span id="comp-modal-reposicao-total-previsto" style="color: var(--text-primary);">0h00</span></span>
-              <span>Faltas: <span id="comp-modal-reposicao-total-faltas" style="color: var(--text-primary);">0h00</span></span>
-              <span>Realizado: <span id="comp-modal-reposicao-total-realizado" style="color: var(--text-primary);">0h00</span></span>
+            <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[#8d7b6f] lg:justify-end">
+              <span>Previsto: <strong id="comp-modal-reposicao-total-previsto" class="font-bold text-[#4a2a1a]">0h00</strong></span>
+              <span>Faltas: <strong id="comp-modal-reposicao-total-faltas" class="font-bold text-[#4a2a1a]">0h00</strong></span>
+              <span>Realizado: <strong id="comp-modal-reposicao-total-realizado" class="font-bold text-[#4a2a1a]">0h00</strong></span>
             </div>
           </div>
         </div>
 
         <!-- ABA 2: PAINEL EXCLUSIVO DA COORDENAÇÃO (EXIBIDO APENAS SE O CADEADO ESTIVER DESBLOQUEADO) -->
         <div id="comp-modal-tab-content-coordenacao" class="comp-modal-tab-content" hidden>
-          <div id="comp-modal-reposicao-coord-section" class="comp-modal-coord-panel" style="display: block;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px; flex-wrap: wrap; gap: 8px;">
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <strong style="font-size: 13px; color: var(--text-primary);">Parecer da Coordenação para: <span id="comp-modal-coord-aluno-nome" style="color: var(--accent-active); font-weight: 800;"></span></strong>
-              </div>
-              <button type="button" id="comp-modal-coord-btn-limpar" class="btn btn-secondary btn-sm comp-btn-solarized-danger" style="font-size: 10.5px; padding: 3px 10px;" title="Limpar parecer deste discente">Limpar Parecer deste Aluno</button>
+          <div id="comp-modal-reposicao-coord-section" class="bg-white rounded-xl border border-[#e8e2d5] p-5 sm:p-6 shadow-sm space-y-5" style="display: block;">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e8e2d5]">
+              <h2 class="text-sm sm:text-base font-bold text-[#4a2a1a]">
+                Parecer da Coordenação para: <span id="comp-modal-coord-aluno-nome" class="text-[#a67600]"></span>
+              </h2>
+              <button type="button" id="comp-modal-coord-btn-limpar" class="self-start sm:self-auto px-4 py-1.5 rounded-full text-xs font-semibold text-red-600 border border-red-300 bg-red-50/40 hover:bg-red-50 hover:border-red-400 transition-colors" title="Limpar parecer deste discente">
+                Limpar Parecer deste Aluno
+              </button>
             </div>
 
             <!-- Linha de Deferimento Tri-State -->
-            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap;">
-              <strong style="font-size: 11.5px;">Solicitação Deferida?</strong>
-              <button type="button" id="comp-modal-coord-btn-tristate" class="comp-coord-tristate-button state-none">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+              <span class="text-sm font-semibold text-[#4a2a1a]">Solicitação Deferida?</span>
+              <button type="button" id="comp-modal-coord-btn-tristate" class="comp-coord-tristate-button state-none inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#faf8f3] border border-[#e8e2d5] hover:border-[#d8cfc0] text-sm font-medium text-[#4a2a1a] transition-colors">
                 <span id="comp-modal-coord-tristate-icon" class="comp-coord-tristate-box"></span>
-                <span id="comp-modal-coord-tristate-text" style="font-size: 11.5px; font-weight: 700;">Não Definido (Ambos Desmarcados)</span>
+                <span id="comp-modal-coord-tristate-text">Não Definido (Ambos Desmarcados)</span>
               </button>
-              <span id="comp-modal-coord-tristate-hint" style="font-size: 11px; color: var(--text-secondary);">Na impressão: Sim [ ] &bull; Não [ ]</span>
+              <span id="comp-modal-coord-tristate-hint" class="text-xs text-[#8d7b6f]">Na impressão: Sim [ ] &bull; Não [ ]</span>
             </div>
 
             <!-- Observação e Contador -->
-            <div>
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
-                <label for="comp-modal-coord-obs-textarea" style="font-size: 11.5px; font-weight: 700;">
+            <div class="space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <label for="comp-modal-coord-obs-textarea" class="text-sm font-semibold text-[#4a2a1a]">
                   Observação da Coordenação (6 linhas da folha oficial):
                 </label>
-                <span id="comp-modal-coord-char-counter" style="font-size: 10.5px; font-weight: 700; color: var(--text-secondary);">
+                <span id="comp-modal-coord-char-counter" class="text-xs font-medium text-[#8d7b6f]">
                   0 / 805 caracteres (~105 na L1, ~140 nas L2 a L6)
                 </span>
               </div>
-              <textarea id="comp-modal-coord-obs-textarea" class="input-control" rows="5" style="width: 100%; font-size: 12px; padding: 8px 10px; border-radius: 6px; resize: vertical;" placeholder="Digite o parecer ou observação específica para este aluno..."></textarea>
-              
-              <div id="comp-modal-coord-obs-alerta-overflow" style="display: none; margin-top: 8px; font-size: 11px; padding: 6px 10px; border-radius: 5px; background: rgba(220, 50, 47, 0.12); color: #dc322f; border: 1px solid rgba(220, 50, 47, 0.35);">
+              <textarea id="comp-modal-coord-obs-textarea" rows="4" class="w-full rounded-xl border border-[#e8e2d5] bg-[#faf8f3]/60 px-4 py-3 text-sm text-[#4a2a1a] placeholder:text-[#8d7b6f]/80 focus:border-[#a67600] focus:ring-2 focus:ring-[#a67600]/20 focus:bg-white transition-all resize-y" placeholder="Digite o parecer ou observação específica para este aluno..."></textarea>
+
+              <div id="comp-modal-coord-obs-alerta-overflow" class="text-xs px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200" style="display: none;">
                 ⚠️ <strong>Texto excede a capacidade das 6 linhas da folha oficial.</strong> O excedente será truncado e descartado na impressão final.
               </div>
 
               <!-- Pré-visualização ao vivo das linhas do parecer -->
-              <div style="margin-top: 12px; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: 6px; padding: 10px 12px;">
-                <span style="font-size: 10.5px; font-weight: 700; color: var(--text-secondary); display: block; margin-bottom: 6px;">
+              <div class="bg-[#faf8f3] rounded-xl border border-[#e8e2d5] p-4 space-y-2">
+                <h3 class="text-xs font-semibold text-[#8d7b6f] uppercase tracking-wide mb-2">
                   Pré-visualização nas 6 linhas da folha:
-                </span>
-                <div style="font-family: Arial, sans-serif; font-size: 11px; color: var(--text-primary); line-height: 1.5;">
-                  <div style="border-bottom: 1px solid var(--border-color); min-height: 18px;"><strong>Observação:</strong> <span id="comp-modal-preview-line-1" style="color: var(--text-secondary); font-style: italic;">(Linha 1 vazia)</span></div>
-                  <div style="border-bottom: 1px solid var(--border-color); min-height: 18px; margin-top: 4px;"><span id="comp-modal-preview-line-2" style="color: var(--text-secondary); font-style: italic;">(Linha 2 vazia)</span></div>
-                  <div style="border-bottom: 1px solid var(--border-color); min-height: 18px; margin-top: 4px;"><span id="comp-modal-preview-line-3" style="color: var(--text-secondary); font-style: italic;">(Linha 3 vazia)</span></div>
-                  <div style="border-bottom: 1px solid var(--border-color); min-height: 18px; margin-top: 4px;"><span id="comp-modal-preview-line-4" style="color: var(--text-secondary); font-style: italic;">(Linha 4 vazia)</span></div>
-                  <div style="border-bottom: 1px solid var(--border-color); min-height: 18px; margin-top: 4px;"><span id="comp-modal-preview-line-5" style="color: var(--text-secondary); font-style: italic;">(Linha 5 vazia)</span></div>
-                  <div style="border-bottom: 1px solid var(--border-color); min-height: 18px; margin-top: 4px;"><span id="comp-modal-preview-line-6" style="color: var(--text-secondary); font-style: italic;">(Linha 6 vazia)</span></div>
-                  <div id="comp-modal-preview-overflow-container" style="display: none; min-height: 18px; margin-top: 6px; color: #dc322f;"><span id="comp-modal-preview-overflow-text"></span></div>
+                </h3>
+                <div class="space-y-1.5 text-xs sm:text-sm">
+                  <div class="border-b border-[#e8e2d5]/80 pb-1 flex gap-1.5"><span class="font-bold text-[#4a2a1a] shrink-0">Observação:</span> <span id="comp-modal-preview-line-1" class="italic text-[#8d7b6f] truncate">(Linha 1 vazia)</span></div>
+                  <div class="border-b border-[#e8e2d5]/80 pb-1"><span id="comp-modal-preview-line-2" class="italic text-[#8d7b6f] block truncate">(Linha 2 vazia)</span></div>
+                  <div class="border-b border-[#e8e2d5]/80 pb-1"><span id="comp-modal-preview-line-3" class="italic text-[#8d7b6f] block truncate">(Linha 3 vazia)</span></div>
+                  <div class="border-b border-[#e8e2d5]/80 pb-1"><span id="comp-modal-preview-line-4" class="italic text-[#8d7b6f] block truncate">(Linha 4 vazia)</span></div>
+                  <div class="border-b border-[#e8e2d5]/80 pb-1"><span id="comp-modal-preview-line-5" class="italic text-[#8d7b6f] block truncate">(Linha 5 vazia)</span></div>
+                  <div class="border-b border-[#e8e2d5]/80 pb-1"><span id="comp-modal-preview-line-6" class="italic text-[#8d7b6f] block truncate">(Linha 6 vazia)</span></div>
+                  <div id="comp-modal-preview-overflow-container" class="text-xs text-red-600 pt-1" style="display: none;"><span id="comp-modal-preview-overflow-text"></span></div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
+      <!-- END: MainContent -->
 
-      <div class="day-modal-footer" style="padding: 10px 18px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-        <button type="button" id="comp-modal-reposicao-btn-cancel" class="btn btn-secondary btn-sm">Fechar</button>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" id="comp-modal-reposicao-btn-print-blank" class="btn btn-secondary btn-sm" title="Imprimir ficha oficial com tabela 100% vazia">
+      <!-- BEGIN: ModalFooter -->
+      <footer class="px-6 py-4 bg-[#faf8f3] border-t border-[#e8e2d5] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <button type="button" id="comp-modal-reposicao-btn-cancel" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#efe9dc] text-[#4a2a1a] border border-[#e8e2d5] hover:bg-[#e5decb] transition-colors">
+          Fechar
+        </button>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="comp-modal-reposicao-btn-print-blank" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#efe9dc] text-[#4a2a1a] border border-[#e8e2d5] hover:bg-[#e5decb] transition-colors" title="Imprimir ficha oficial com tabela 100% vazia">
             Imprimir em Branco
           </button>
-          <button type="button" id="comp-modal-reposicao-btn-print" class="btn btn-primary btn-sm" style="font-weight: 700;" title="Imprimir ficha oficial com os dados configurados">
+          <button type="button" id="comp-modal-reposicao-btn-print" class="px-5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-[#a67408] text-white hover:bg-[#8e6206] shadow-sm transition-colors" title="Imprimir ficha oficial com os dados configurados">
             Ficha Oficial
           </button>
         </div>
-      </div>
-    </div>
+      </footer>
+      <!-- END: ModalFooter -->
+    </section>
   </div>
 
   <!-- DROPDOWN FLUTUANTE DE SELEÇÃO DE DATAS DE FALTA DO DISCENTE -->
