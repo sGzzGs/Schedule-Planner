@@ -884,18 +884,39 @@ function calAbrirMenuMinimalista(dateKey, posX, posY, isCentered = false) {
   // Navegação por teclado (Setas Cima/Baixo) no botão de Tipo
   const dropdownTrigger = document.getElementById("cal-dropdown-trigger");
   if (dropdownTrigger) {
+    let typeaheadBuffer = "";
+    let typeaheadTimer = null;
+    const normalizar = (str) => String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+
     dropdownTrigger.addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-      e.preventDefault();
       const total = DICIONARIO_TIPOS_CALENDARIO.length;
       if (total === 0) return;
-      const currentIdx = DICIONARIO_TIPOS_CALENDARIO.findIndex(t => t.id === _calMenuSelectedCatId);
-      const baseIdx = currentIdx >= 0 ? currentIdx : 0;
-      const nextIdx = e.key === "ArrowDown"
-        ? (baseIdx + 1) % total
-        : (baseIdx - 1 + total) % total;
-      const nextTipo = DICIONARIO_TIPOS_CALENDARIO[nextIdx];
-      calSelecionarTipoDropdown(nextTipo.id, nextTipo.label, nextTipo.cor);
+
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const currentIdx = DICIONARIO_TIPOS_CALENDARIO.findIndex(t => t.id === _calMenuSelectedCatId);
+        const baseIdx = currentIdx >= 0 ? currentIdx : 0;
+        const nextIdx = e.key === "ArrowDown"
+          ? (baseIdx + 1) % total
+          : (baseIdx - 1 + total) % total;
+        const nextTipo = DICIONARIO_TIPOS_CALENDARIO[nextIdx];
+        calSelecionarTipoDropdown(nextTipo.id, nextTipo.label, nextTipo.cor);
+        return;
+      }
+
+      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        clearTimeout(typeaheadTimer);
+        typeaheadBuffer += normalizar(e.key);
+        typeaheadTimer = setTimeout(() => { typeaheadBuffer = ""; }, 700);
+        const match = DICIONARIO_TIPOS_CALENDARIO.find(t => normalizar(t.label).startsWith(typeaheadBuffer));
+        if (match) {
+          e.preventDefault();
+          calSelecionarTipoDropdown(match.id, match.label, match.cor);
+        }
+      }
     });
   }
 
