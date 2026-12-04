@@ -1409,17 +1409,17 @@
           </div>
         </div>
 
-        <!-- Campo de Horas Decimais com Stepper -->
+        <!-- Campo de Minutos com Stepper -->
         <div class="comp-stitch-section">
           <div class="comp-stitch-section-header">
-            <label for="comp-lesson-horas-input" class="comp-stitch-section-title">Ou informe Horas-Falta decimais:</label>
+            <label for="comp-lesson-horas-input" class="comp-stitch-section-title">Ou informe a Falta em minutos:</label>
             <span id="comp-modal-base-hint" class="comp-stitch-hint">Base: 1h/falta (1:00h)</span>
           </div>
           <div class="comp-stitch-stepper-wrap">
-            <input type="number" id="comp-lesson-horas-input" class="input-control comp-stitch-stepper-input" min="0" max="24" step="0.5" placeholder="0">
+            <input type="number" id="comp-lesson-horas-input" class="input-control comp-stitch-stepper-input" min="0" max="1440" step="5" placeholder="0">
             <div class="comp-stitch-stepper-controls">
-              <button type="button" id="comp-stitch-btn-decrement" class="comp-stitch-stepper-btn" title="Diminuir horas" aria-label="Diminuir horas">&minus;</button>
-              <button type="button" id="comp-stitch-btn-increment" class="comp-stitch-stepper-btn" title="Aumentar horas" aria-label="Aumentar horas">&plus;</button>
+              <button type="button" id="comp-stitch-btn-decrement" class="comp-stitch-stepper-btn" title="Diminuir minutos" aria-label="Diminuir minutos">&minus;</button>
+              <button type="button" id="comp-stitch-btn-increment" class="comp-stitch-stepper-btn" title="Aumentar minutos" aria-label="Aumentar minutos">&plus;</button>
             </div>
           </div>
         </div>

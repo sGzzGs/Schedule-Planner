@@ -3510,27 +3510,28 @@ function compInicializarModalAula() {
   if (btnDec) {
     btnDec.addEventListener('click', () => {
       if (!inputHoras) return;
-      let val = (parseFloat(inputHoras.value) || 0) - 0.5;
-      if (val < 0) val = 0;
-      inputHoras.value = String(Math.round(val * 100) / 100);
-      compAtualizarPillAtivaModalFalta(val);
+      let minVal = Math.round(parseFloat(inputHoras.value) || 0) - 5;
+      if (minVal < 0) minVal = 0;
+      inputHoras.value = String(minVal);
+      compAtualizarPillAtivaModalFalta(minVal / 60);
     });
   }
 
   if (btnInc) {
     btnInc.addEventListener('click', () => {
       if (!inputHoras || !_modalAulaAtiva) return;
-      let val = (parseFloat(inputHoras.value) || 0) + 0.5;
-      if (val > _modalAulaAtiva.horasAula) val = _modalAulaAtiva.horasAula;
-      inputHoras.value = String(Math.round(val * 100) / 100);
-      compAtualizarPillAtivaModalFalta(val);
+      const maxMin = Math.round(_modalAulaAtiva.horasAula * 60);
+      let minVal = Math.round(parseFloat(inputHoras.value) || 0) + 5;
+      if (minVal > maxMin) minVal = maxMin;
+      inputHoras.value = String(minVal);
+      compAtualizarPillAtivaModalFalta(minVal / 60);
     });
   }
 
   if (inputHoras) {
     inputHoras.addEventListener('input', () => {
-      const val = parseFloat(inputHoras.value) || 0;
-      compAtualizarPillAtivaModalFalta(val);
+      const minVal = parseFloat(inputHoras.value) || 0;
+      compAtualizarPillAtivaModalFalta(minVal / 60);
     });
   }
 
@@ -3538,7 +3539,8 @@ function compInicializarModalAula() {
     btnSave.addEventListener('click', () => {
       if (!_modalAulaAtiva) return;
       const { aluno, isoDate, horasAula } = _modalAulaAtiva;
-      let val = parseFloat(inputHoras ? inputHoras.value : 0) || 0;
+      const minVal = parseFloat(inputHoras ? inputHoras.value : 0) || 0;
+      let val = minVal / 60;
       if (val < 0) val = 0;
       if (val > horasAula) val = horasAula;
 
@@ -3727,8 +3729,8 @@ function compAbrirModalPersonalizarFalta(aluno, isoDate) {
     baseHintEl.textContent = `Base: ${min1Aula} min/falta (${compFormatarHorasDecimais(duracao1Aula)})`;
   }
   if (inputHoras) {
-    inputHoras.max = String(horasAula);
-    inputHoras.value = String(faltasAluno);
+    inputHoras.max = String(Math.round(horasAula * 60));
+    inputHoras.value = String(Math.round(faltasAluno * 60));
   }
   if (inputObs) inputObs.value = obsAluno;
 
@@ -3776,7 +3778,7 @@ function compAbrirModalPersonalizarFalta(aluno, isoDate) {
         <span class="comp-stitch-pill-hours comp-stitch-text-coral">${labelHora}</span>
       `;
       btnF.onclick = () => {
-        if (inputHoras) inputHoras.value = String(hVal);
+        if (inputHoras) inputHoras.value = String(Math.round(hVal * 60));
         compAtualizarPillAtivaModalFalta(hVal);
       };
       grid1a8.appendChild(btnF);
@@ -3793,7 +3795,7 @@ function compAbrirModalPersonalizarFalta(aluno, isoDate) {
       <span class="comp-stitch-pill-hours comp-stitch-text-coral">${compFormatarHorasDecimais(horasAula)}</span>
     `;
     btnFull.onclick = () => {
-      if (inputHoras) inputHoras.value = String(horasAula);
+      if (inputHoras) inputHoras.value = String(Math.round(horasAula * 60));
       compAtualizarPillAtivaModalFalta(horasAula);
     };
     grid1a8.appendChild(btnFull);
