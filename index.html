@@ -648,17 +648,8 @@
             </button>
           </div>
 
-          <!-- Right Group: Duração de Aula, Adicionar Aluno & Conteúdo Programático -->
+          <!-- Right Group: Adicionar Aluno & Conteúdo Programático -->
           <div class="stitch-toolbar-actions">
-            <!-- Duração de Aula: Checkbox + Input Minutos -->
-            <div class="stitch-duration-wrapper" title="Ativar cálculo proporcional por minutos de aula">
-              <input type="checkbox" id="comp-sidebar-toggle-55min" class="stitch-checkbox" checked aria-label="Ativar duração padrão">
-              <div class="stitch-duration-field">
-                <input type="number" id="comp-input-minutos-modulo" value="55" min="5" max="360" class="stitch-duration-input" aria-label="Tempo de aula em minutos">
-                <span class="stitch-duration-unit">min</span>
-              </div>
-            </div>
-
             <!-- Inserir Aluno(s) -->
             <div class="stitch-search-wrapper">
               <div class="stitch-search-icon">
@@ -1079,6 +1070,56 @@
   + Autorizar Novo Docente
 </button>
 </div>
+</div>
+</div>
+
+<!-- MODAL 3B: Editar Docente Autorizado (Overlay Modal) -->
+<div class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4 bg-primary/40 backdrop-blur-sm transition-opacity" id="modalEditTeacher">
+<div class="bg-surface-container-lowest max-w-lg w-full rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+<div class="px-6 py-4 bg-surface-container-low flex items-center justify-between border-b border-surface-container-highest/60">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">edit_note</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary font-bold">Editar Informações do Docente</h2>
+</div>
+<button class="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface-container transition-colors" onclick="closeEditTeacherModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<form class="p-6 space-y-4" id="editTeacherForm" onsubmit="coordSalvarEdicaoDocente(event); return false;">
+<div>
+<label class="block font-label-sm text-label-sm text-secondary uppercase mb-1">Nome Completo do Docente</label>
+<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-primary focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 outline-none" id="editTeacherName" placeholder="Ex: Juliana Prado Vasconcelos" required="" type="text">
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-label-sm text-label-sm text-secondary uppercase mb-1">NIF / SN (Protegido)</label>
+<input class="w-full px-3.5 py-2 rounded-lg bg-surface-container text-secondary font-mono font-body-sm text-body-sm cursor-not-allowed outline-none" id="editTeacherNif" readonly="" type="text">
+</div>
+<div>
+<label class="block font-label-sm text-label-sm text-secondary uppercase mb-1">Categoria</label>
+<select class="w-full px-3.5 py-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-primary focus:bg-surface-container-lowest outline-none" id="editTeacherCategory">
+<option value="Docente Horista">Docente Horista</option>
+<option value="Docente Mensalista">Docente Mensalista</option>
+</select>
+</div>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex items-start gap-2.5">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">lock</span>
+<p class="font-body-sm text-[12px] text-secondary leading-snug">
+            O NIF é imutável após o cadastro para preservar o histórico e os vínculos do docente no sistema.
+          </p>
+</div>
+<div class="flex items-center justify-end gap-3 pt-4 border-t border-surface-container-highest/60">
+<button class="px-4 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary font-title-md text-title-md transition-colors" onclick="closeEditTeacherModal()" type="button">
+            Cancelar
+          </button>
+<button class="px-5 py-2 rounded-lg bg-primary-container text-on-primary font-title-md text-title-md font-semibold hover:bg-primary transition-colors shadow-sm" type="submit">
+            Salvar Alterações
+          </button>
+</div>
+</form>
 </div>
 </div>
 

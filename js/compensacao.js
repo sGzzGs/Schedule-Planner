@@ -316,15 +316,6 @@ const CompState = {
   /** @type {string|null} ISO date da coluna de data atualmente destacada/acesa na Tabela Geral */
   colunaDataDestacada: null,
 
-  /** @type {boolean} Flag de aulas de 55 minutos (calculado automaticamente ou definido pelo toggle) */
-  aula55min: false,
-
-  /** @type {number} Duração da aula em minutos quando modo proporcional ativo (editável pelo usuário, padrão 55) */
-  minutosModulo: 55,
-
-  /** @type {boolean} Se o usuário definiu o toggle manualmente */
-  aula55minManual: false,
-
   /** @type {{ [aluno: string]: { [isoDate: string]: number } }} Faltas em horas por aluno e dia */
   faltasPorAluno: {},
 
@@ -679,23 +670,6 @@ function compSincronizarAbaMae() {
   CompState.diasLetivos = Array.from(new Set(diasAtivos)).sort();
 
   // ========================================================================
-  // AUTO-DETECÇÃO DE AULAS DE 55 MINUTOS vs 1 HORA (60 min)
-  // Baseada no campo explícito "Horas / Aula", eliminando qualquer ambiguidade.
-  // ========================================================================
-  if (!CompState.aula55minManual) {
-    const haVal = CompState.turmaInfo.horasPorAula || '01:00';
-    const minAula = (typeof timeToMinutes === 'function') ? timeToMinutes(haVal) : (haVal === '00:55' ? 55 : 60);
-
-    if (minAula > 0 && minAula !== 60) {
-      CompState.aula55min = true;
-      CompState.minutosModulo = minAula;
-    } else {
-      CompState.aula55min = false;
-      CompState.minutosModulo = 60;
-    }
-  }
-
-  // ========================================================================
   // RETENÇÃO DE FREQUÊNCIAS (GHOST DAYS - SCO57-d):
   // Nenhuma falta ou presença é purgada ao alterar o cronograma ou data inicial.
   // Datas fora de diasLetivos permanecem salvas e viram Dias Fantasmas (fora da matemática).
@@ -782,16 +756,6 @@ function compAtualizarInfoDiasLetivos() {
     badge.textContent = `${CompState.diasLetivos.length} dias letivos ativos`;
   }
 
-  // Sincroniza o toggle de minutos de aula e o input numérico
-  const toggle55 = document.getElementById('comp-sidebar-toggle-55min');
-  const inputMinutos = document.getElementById('comp-input-minutos-modulo');
-  if (toggle55) {
-    toggle55.checked = CompState.aula55min;
-  }
-  if (inputMinutos) {
-    inputMinutos.value = String(CompState.minutosModulo || 55);
-  }
-
   const list = document.getElementById('comp-diasletivos-list');
   if (!list) return;
 
@@ -820,10 +784,6 @@ function compAtualizarInfoDiasLetivos() {
  */
 function compObterDuracaoAulaIndividual(dateKey) {
   const aula = CompState.aulasMap.get(dateKey);
-  if (CompState.aula55min) {
-    const minutos = CompState.minutosModulo || 55;
-    return minutos / 60;
-  }
   const haVal = (aula && aula.horasPorAula) ? aula.horasPorAula : (CompState.turmaInfo.horasPorAula || '01:00');
   const minAula = (typeof timeToMinutes === 'function') ? timeToMinutes(haVal) : (haVal === '00:55' ? 55 : 60);
   return (minAula > 0) ? (minAula / 60) : 1.0;
@@ -839,17 +799,6 @@ function compObterHorasAula(dateKey) {
   if (!aula) return 4;
 
   if (typeof aula.minutos === 'number' && aula.minutos > 0) {
-    // Se o usuário ativou manualmente o toggle de 55min e a aula original foi configurada como 60min
-    if (CompState.aula55min && CompState.aula55minManual) {
-      const minAulaOriginal = (aula.horasPorAula && typeof timeToMinutes === 'function')
-        ? timeToMinutes(aula.horasPorAula)
-        : 60;
-      if (minAulaOriginal === 60) {
-        const minModulo = CompState.minutosModulo || 55;
-        const qtdAulas = aula.aulasPorDia || 4;
-        return (qtdAulas * minModulo) / 60;
-      }
-    }
     return aula.minutos / 60;
   }
 
@@ -5137,9 +5086,6 @@ function compExportarDadosCompletos() {
       subViewDiario: CompState.subViewDiario || 'compensacao',
       viewMode: CompState.viewMode || 'table',
       iconDesign: CompState.iconDesign || '1',
-      aula55min: !!CompState.aula55min,
-      aula55minManual: !!CompState.aula55minManual,
-      minutosModulo: CompState.minutosModulo || 55,
       thresholdFaltaFlag: CompState.thresholdFaltaFlag || 10,
       colAlunoWidth: colWidth,
       variaveisConfig: JSON.parse(JSON.stringify(CompState.variaveisConfig || {}))
@@ -5191,9 +5137,6 @@ function compImportarDadosCompletos(dados) {
   if (cfg.viewMode) CompState.viewMode = cfg.viewMode;
   if (cfg.subViewDiario) CompState.subViewDiario = cfg.subViewDiario;
   if (cfg.iconDesign) CompState.iconDesign = cfg.iconDesign;
-  if (typeof cfg.aula55min === 'boolean') CompState.aula55min = cfg.aula55min;
-  if (typeof cfg.aula55minManual === 'boolean') CompState.aula55minManual = cfg.aula55minManual;
-  if (cfg.minutosModulo) CompState.minutosModulo = cfg.minutosModulo;
   if (cfg.thresholdFaltaFlag) CompState.thresholdFaltaFlag = cfg.thresholdFaltaFlag;
   if (cfg.variaveisConfig && typeof cfg.variaveisConfig === 'object') {
     CompState.variaveisConfig = { ...CompState.variaveisConfig, ...cfg.variaveisConfig };
@@ -5204,9 +5147,6 @@ function compImportarDadosCompletos(dados) {
       subViewDiario: CompState.subViewDiario,
       viewMode: CompState.viewMode,
       iconDesign: CompState.iconDesign,
-      aula55min: CompState.aula55min,
-      aula55minManual: CompState.aula55minManual,
-      minutosModulo: CompState.minutosModulo,
       thresholdFaltaFlag: CompState.thresholdFaltaFlag,
       variaveisConfig: CompState.variaveisConfig
     }));
@@ -5216,14 +5156,6 @@ function compImportarDadosCompletos(dados) {
   const iconSelect = document.getElementById('comp-icon-design-select');
   if (iconSelect && CompState.iconDesign) {
     iconSelect.value = CompState.iconDesign;
-  }
-  const toggle55 = document.getElementById('comp-toggle-55min');
-  if (toggle55) {
-    toggle55.checked = CompState.aula55min;
-  }
-  const inputMin = document.getElementById('comp-input-minutos-modulo');
-  if (inputMin && CompState.minutosModulo) {
-    inputMin.value = CompState.minutosModulo;
   }
 
   // Alterna para a sub-visão correta (Compensação ou Físico)
@@ -5824,10 +5756,10 @@ function compObterTodasVariaveisAba2(aluno) {
         {
           key: 'aula_55min',
           legacyKey: 'modulo55min',
-          nome: 'Módulo de Aulas de 55 Minutos',
-          valor: CompState.aula55min ? 'Ativado (55 min/aula)' : 'Desativado (Padrão: 60 min/aula)',
-          origem: CompState.aula55minManual ? 'Manual (Sidebar Toggle)' : 'Automático (Horários)',
-          dica: 'Define se a base de cálculo de horas fracionárias usa 55min ou 1 hora cheia'
+          nome: 'Duração da Hora / Aula',
+          valor: CompState.turmaInfo.horasPorAula || '01:00',
+          origem: 'Turma • #horasPorAula',
+          dica: 'Duração de cada aula configurada na turma (usada para cálculo de horas fracionárias)'
         },
         {
           key: 'total_dias_letivos',
@@ -6354,9 +6286,6 @@ function compInit() {
         if (cfg.viewMode) CompState.viewMode = cfg.viewMode;
         if (cfg.subViewDiario) CompState.subViewDiario = cfg.subViewDiario;
         if (cfg.iconDesign) CompState.iconDesign = cfg.iconDesign;
-        if (typeof cfg.aula55min === 'boolean') CompState.aula55min = cfg.aula55min;
-        if (typeof cfg.aula55minManual === 'boolean') CompState.aula55minManual = cfg.aula55minManual;
-        if (cfg.minutosModulo) CompState.minutosModulo = cfg.minutosModulo;
         if (cfg.thresholdFaltaFlag) CompState.thresholdFaltaFlag = cfg.thresholdFaltaFlag;
         if (cfg.variaveisConfig && typeof cfg.variaveisConfig === 'object') {
           CompState.variaveisConfig = { ...CompState.variaveisConfig, ...cfg.variaveisConfig };
@@ -6552,37 +6481,6 @@ function compInit() {
   if (modalEvasao) {
     modalEvasao.addEventListener('click', (e) => {
       if (e.target === modalEvasao) compFecharModalEvasaoAluno();
-    });
-  }
-
-  // Toggle manual de aulas em minutos proporcionais e input numérico
-  const toggle55 = document.getElementById('comp-sidebar-toggle-55min');
-  if (toggle55) {
-    toggle55.addEventListener('change', (e) => {
-      CompState.aula55min = e.target.checked;
-      CompState.aula55minManual = true;
-      compAtualizarInfoDiasLetivos();
-      compRenderizarDiario();
-      compRenderizarVariaveis();
-    });
-  }
-
-  const inputMinutos = document.getElementById('comp-input-minutos-modulo');
-  if (inputMinutos) {
-    inputMinutos.addEventListener('input', (e) => {
-      const val = parseInt(e.target.value, 10);
-      if (!isNaN(val) && val > 0) {
-        CompState.minutosModulo = val;
-        // Se o usuário digitou minutos, liga o toggle caso ainda esteja desmarcado
-        if (!CompState.aula55min && toggle55) {
-          CompState.aula55min = true;
-          CompState.aula55minManual = true;
-          toggle55.checked = true;
-        }
-        compAtualizarInfoDiasLetivos();
-        compRenderizarDiario();
-        compRenderizarVariaveis();
-      }
     });
   }
 
