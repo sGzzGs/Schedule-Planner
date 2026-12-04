@@ -787,7 +787,11 @@ function calAbrirMenuMinimalista(dateKey, posX, posY, isCentered = false) {
           ${hasExisting ? "Editar ou excluir feriado deste dia" : "Definir novo feriado ou evento"}
         </div>
       </div>
-      <button type="button" onclick="calFecharMenuMinimalista()" style="background: transparent; border: none; font-size: 18px; line-height: 1; color: #8D7B6F; cursor: pointer; padding: 2px;" title="Fechar">&times;</button>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <label for="cal-min-plus-days-input" style="font-size: 11px; font-weight: 700; color: #4A2A1A; white-space: nowrap;" title="Aplicar também aos próximos N dias consecutivos">+ dias:</label>
+        <input type="number" id="cal-min-plus-days-input" value="0" min="0" step="1" style="width: 52px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E8E2D5; border-radius: 6px; padding: 4px 6px; font-size: 12px; font-family: inherit; color: #4A2A1A; text-align: center; outline: none;">
+        <button type="button" onclick="calFecharMenuMinimalista()" style="background: transparent; border: none; font-size: 18px; line-height: 1; color: #8D7B6F; cursor: pointer; padding: 2px;" title="Fechar">&times;</button>
+      </div>
     </div>
 
     <!-- Campo Data (se aberto pelo topo sem dia específico) -->
@@ -877,6 +881,24 @@ function calAbrirMenuMinimalista(dateKey, posX, posY, isCentered = false) {
   card.style.left = `${left}px`;
   card.style.top = `${top}px`;
 
+  // Navegação por teclado (Setas Cima/Baixo) no botão de Tipo
+  const dropdownTrigger = document.getElementById("cal-dropdown-trigger");
+  if (dropdownTrigger) {
+    dropdownTrigger.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      const total = DICIONARIO_TIPOS_CALENDARIO.length;
+      if (total === 0) return;
+      const currentIdx = DICIONARIO_TIPOS_CALENDARIO.findIndex(t => t.id === _calMenuSelectedCatId);
+      const baseIdx = currentIdx >= 0 ? currentIdx : 0;
+      const nextIdx = e.key === "ArrowDown"
+        ? (baseIdx + 1) % total
+        : (baseIdx - 1 + total) % total;
+      const nextTipo = DICIONARIO_TIPOS_CALENDARIO[nextIdx];
+      calSelecionarTipoDropdown(nextTipo.id, nextTipo.label, nextTipo.cor);
+    });
+  }
+
   // Foco no campo de descrição
   setTimeout(() => {
     const inputDesc = document.getElementById("cal-min-desc-input");
@@ -928,19 +950,28 @@ function calSalvarDiaMenu() {
   const descInput = document.getElementById("cal-min-desc-input");
   const desc = descInput && descInput.value.trim() ? descInput.value.trim() : "Feriado / Evento";
 
-  holidayService.salvarOuAtualizarFeriado({
-    data: targetDate,
-    descricao: desc,
-    categoria_id: _calMenuSelectedCatId
-  });
+  const plusDaysInput = document.getElementById("cal-min-plus-days-input");
+  const plusDays = Math.max(0, parseInt(plusDaysInput ? plusDaysInput.value : "0", 10) || 0);
 
-  if (window.calendarSyncService && window.calendarSyncService.isCoordenador()) {
-    window.calendarSyncService.salvarEvento({
-      data: targetDate,
+  const [y, m, d] = targetDate.split("-").map(Number);
+  for (let i = 0; i <= plusDays; i++) {
+    const dt = new Date(y, m - 1, d + i);
+    const isoDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+
+    holidayService.salvarOuAtualizarFeriado({
+      data: isoDate,
       descricao: desc,
-      categoria_id: _calMenuSelectedCatId,
-      bloqueia_aula: true
+      categoria_id: _calMenuSelectedCatId
     });
+
+    if (window.calendarSyncService && window.calendarSyncService.isCoordenador()) {
+      window.calendarSyncService.salvarEvento({
+        data: isoDate,
+        descricao: desc,
+        categoria_id: _calMenuSelectedCatId,
+        bloqueia_aula: true
+      });
+    }
   }
 
   calFecharMenuMinimalista();
