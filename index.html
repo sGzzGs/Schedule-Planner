@@ -146,6 +146,10 @@
           <i class="fa-regular fa-calendar-days text-xs"></i>
           <span>Calendário</span>
         </button>
+        <button class="app-tab" data-tab="tab-resumo-turmas" role="tab" aria-selected="false" aria-controls="tab-resumo-turmas" title="Resumo Geral de Todas as Turmas" type="button">
+          <i class="fa-solid fa-layer-group text-xs"></i>
+          <span>Turmas</span>
+        </button>
       
         <button class="app-tab" data-tab="tab-coordenacao" id="tab-nav-coordenacao" role="tab" aria-selected="false" aria-controls="tab-coordenacao" title="Painel da Coordenação Pedagógica (Requer Autenticação)" type="button">
           <i class="fa-solid fa-shield-halved text-xs"></i>
@@ -162,10 +166,17 @@
         <div class="stitch-topbar-divider"></div>
 
         <!-- Seletor Rápido de Presets / Cursos Exemplo -->
-        <div class="stitch-models-select-wrap">
-          <select id="presetSelect" class="stitch-models-select" title="Modelos Salvos">
+        <div class="stitch-models-select-wrap" id="presetDropdownWrap">
+          <select id="presetSelect" class="stitch-models-select sr-only" title="Modelos Salvos" tabindex="-1" aria-hidden="true">
             <!-- Preenchido dinamicamente no JS -->
           </select>
+          <button type="button" id="presetDropdownBtn" class="stitch-models-select stitch-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" title="Modelos Salvos">
+            <span id="presetDropdownLabel" class="stitch-dropdown-label">-- Nenhum modelo salvo --</span>
+            <svg class="stitch-dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="presetDropdownMenu" class="stitch-dropdown-menu" role="listbox" hidden>
+            <!-- Preenchido dinamicamente no JS -->
+          </div>
         </div>
 
         <!-- Action: Excluir e Salvar (SVGs 1:1 Stitch) -->
@@ -717,6 +728,75 @@
   <!-- ================================================================
        PÁGINA 4 — PAINEL DA COORDENAÇÃO PEDAGÓGICA (GOVERNANÇA & NIFS)
        ================================================================ -->
+  <!-- ========================================================================= -->
+  <!-- ABA 3.5: RESUMO DE TODAS AS TURMAS                                        -->
+  <!-- ========================================================================= -->
+  <div class="app-page" id="tab-resumo-turmas" role="tabpanel" aria-labelledby="tab-resumo-turmas">
+    <div style="max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px;">
+        <div>
+          <h2 style="font-size: 22px; font-weight: 700; color: #3A1E11; margin: 0;">Resumo Geral das Turmas</h2>
+          <p style="font-size: 13px; color: #6B4C3B; margin: 4px 0 0;">Visão consolidada de carga horária, período, alunos e frequência média.</p>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px;">
+        <div class="stitch-card" style="padding: 16px;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #8C7362;">Turmas Ativas</div>
+          <div id="resumo-kpi-ativas" style="font-size: 26px; font-weight: 700; color: #3A1E11; margin-top: 4px;">0</div>
+        </div>
+        <div class="stitch-card" style="padding: 16px;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #8C7362;">Turmas Arquivadas</div>
+          <div id="resumo-kpi-arquivadas" style="font-size: 26px; font-weight: 700; color: #6B4C3B; margin-top: 4px;">0</div>
+        </div>
+        <div class="stitch-card" style="padding: 16px;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #8C7362;">Total de Alunos</div>
+          <div id="resumo-kpi-alunos" style="font-size: 26px; font-weight: 700; color: #3A1E11; margin-top: 4px;">0</div>
+        </div>
+        <div class="stitch-card" style="padding: 16px;">
+          <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: #8C7362;">Frequência Média</div>
+          <div id="resumo-kpi-freq" style="font-size: 26px; font-weight: 700; color: #2E6F40; margin-top: 4px;">--%</div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="stitch-card" style="padding: 14px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px;">
+        <input type="text" id="resumo-busca-turma" class="stitch-input" placeholder="Buscar por código da turma ou curso..." style="flex: 1; min-width: 220px;" />
+        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #4E2A18; cursor: pointer;">
+          <input type="checkbox" id="resumo-toggle-evadidos" />
+          <span>Considerar alunos evadidos na frequência</span>
+        </label>
+        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #4E2A18; cursor: pointer;">
+          <input type="checkbox" id="resumo-toggle-arquivadas" checked />
+          <span>Mostrar arquivadas</span>
+        </label>
+      </div>
+
+      <!-- Tabela -->
+      <div class="stitch-card" style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 1px solid #EAE3D2; color: #6B4C3B; font-size: 11px; text-transform: uppercase;">
+              <th style="padding: 12px 14px;">Turma &amp; Curso</th>
+              <th style="padding: 12px 14px;">Período &amp; Turno</th>
+              <th style="padding: 12px 14px;">Carga Horária</th>
+              <th style="padding: 12px 14px;">Alunos</th>
+              <th style="padding: 12px 14px;">Frequência Média</th>
+              <th style="padding: 12px 14px;">Status</th>
+              <th style="padding: 12px 14px; text-align: right;">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="resumo-turmas-tbody">
+            <tr>
+              <td colspan="7" style="padding: 24px; text-align: center; color: #8C7362;">Nenhuma turma salva encontrada.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div class="app-page" id="tab-coordenacao" role="tabpanel" aria-labelledby="tab-coordenacao">
     <div class="max-w-[1700px] mx-auto p-gutter"><div class="flex flex-col w-full">
 <!-- Toast Feedback Simulation -->

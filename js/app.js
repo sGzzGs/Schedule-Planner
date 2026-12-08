@@ -692,36 +692,310 @@ function saveModels(models) {
   localStorage.setItem(key, JSON.stringify(models));
 }
 
+function toggleArchiveModel(key, archived) {
+  const saved = getSavedModels();
+  if (!saved[key]) return;
+  saved[key]._archived = Boolean(archived);
+  saveModels(saved);
+  populatePresetDropdown();
+  if (typeof renderResumoTurmasPage === "function") {
+    renderResumoTurmasPage();
+  }
+}
+
 function populatePresetDropdown() {
   const select = document.getElementById("presetSelect");
+  const labelEl = document.getElementById("presetDropdownLabel");
+  const menuEl = document.getElementById("presetDropdownMenu");
   if (!select) return;
 
   const currentVal = select.value;
   select.innerHTML = "";
 
   const saved = getSavedModels();
-  const savedKeys = Object.keys(saved);
+  const rawKeys = Object.keys(saved);
+  const activeKeys = rawKeys.filter((k) => !saved[k]?._archived);
+  const archivedKeys = rawKeys.filter((k) => Boolean(saved[k]?._archived));
+  const orderedKeys = [...activeKeys, ...archivedKeys];
 
-  if (savedKeys.length === 0) {
+  if (orderedKeys.length === 0) {
     const opt = document.createElement("option");
     opt.value = "";
     opt.textContent = "-- Nenhum modelo salvo --";
     select.appendChild(opt);
+    if (labelEl) labelEl.textContent = "-- Nenhum modelo salvo --";
+    if (menuEl) {
+      menuEl.innerHTML = '<div class="stitch-dropdown-item" style="cursor:default;opacity:0.6;">Nenhum modelo salvo</div>';
+    }
     return;
   }
 
-  for (const key of savedKeys) {
+  for (const key of orderedKeys) {
     const opt = document.createElement("option");
     opt.value = "SAVED_" + key;
     opt.textContent = key;
     select.appendChild(opt);
   }
 
-  if (currentVal && savedKeys.includes(currentVal.replace("SAVED_", ""))) {
+  if (currentVal && orderedKeys.includes(currentVal.replace("SAVED_", ""))) {
     select.value = currentVal;
   } else {
-    select.value = "SAVED_" + savedKeys[0];
+    select.value = "SAVED_" + orderedKeys[0];
   }
+
+  const selectedKey = select.value.replace("SAVED_", "");
+  if (labelEl) {
+    labelEl.textContent = selectedKey || "-- Nenhum modelo salvo --";
+  }
+
+  if (menuEl) {
+    menuEl.innerHTML = "";
+    const renderItem = (key, isArchived) => {
+      const item = document.createElement("div");
+      item.className = "stitch-dropdown-item" +
+        (key === selectedKey ? " is-selected" : "") +
+        (isArchived ? " is-archived" : "");
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", key === selectedKey ? "true" : "false");
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "stitch-dropdown-item-name";
+      nameSpan.textContent = key;
+
+      const actionBtn = document.createElement("button");
+      actionBtn.type = "button";
+      actionBtn.className = "stitch-dropdown-archive-btn" + (isArchived ? " is-unarchive" : "");
+      actionBtn.textContent = isArchived ? "Desarquivar" : "Arquivar";
+      actionBtn.title = isArchived ? `Desarquivar ${key}` : `Arquivar ${key}`;
+      actionBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleArchiveModel(key, !isArchived);
+      });
+
+      item.addEventListener("click", () => {
+        select.value = "SAVED_" + key;
+        if (labelEl) labelEl.textContent = key;
+        closePresetDropdown();
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+
+      item.appendChild(nameSpan);
+      item.appendChild(actionBtn);
+      menuEl.appendChild(item);
+    };
+
+    activeKeys.forEach((k) => renderItem(k, false));
+
+    if (archivedKeys.length > 0) {
+      const divider = document.createElement("div");
+      divider.className = "stitch-dropdown-divider";
+      divider.textContent = `Arquivadas (${archivedKeys.length})`;
+      menuEl.appendChild(divider);
+      archivedKeys.forEach((k) => renderItem(k, true));
+    }
+  }
+}
+
+function closePresetDropdown() {
+  const btn = document.getElementById("presetDropdownBtn");
+  const menu = document.getElementById("presetDropdownMenu");
+  if (btn) btn.setAttribute("aria-expanded", "false");
+  if (menu) menu.hidden = true;
+}
+
+function initPresetDropdownEvents() {
+  const wrap = document.getElementById("presetDropdownWrap");
+  const btn = document.getElementById("presetDropdownBtn");
+  const menu = document.getElementById("presetDropdownMenu");
+  if (!wrap || !btn || !menu) return;
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = !menu.hidden;
+    menu.hidden = isOpen;
+    btn.setAttribute("aria-expanded", isOpen ? "false" : "true");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) {
+      closePresetDropdown();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closePresetDropdown();
+    }
+  });
+}
+
+function computeTurmaSummaryMetrics(model, includeEvadidos) {
+  const alunos = Array.isArray(model?.alunos) ? model.alunos : [];
+  const evadidosMap = model?.evadidosPorAluno || {};
+  const faltasMap = model?.faltasPorAluno || model?.faltas || {};
+  const chTotal = parseFloat(model?.cargaHoraria) || 0;
+
+  let evadidosCount = 0;
+  const considered = [];
+
+  for (const aluno of alunos) {
+    const nome = typeof aluno === "string" ? aluno : aluno?.nome || "";
+    const isEvadido = Boolean(evadidosMap[nome]);
+    if (isEvadido) evadidosCount++;
+    if (includeEvadidos || !isEvadido) {
+      considered.push(nome);
+    }
+  }
+
+  let avgFreq = null;
+  if (considered.length > 0 && chTotal > 0) {
+    let sumFreq = 0;
+    for (const nome of considered) {
+      const faltasHoras = parseFloat(faltasMap[nome]) || 0;
+      const freq = Math.max(0, Math.min(100, ((chTotal - faltasHoras) / chTotal) * 100));
+      sumFreq += freq;
+    }
+    avgFreq = sumFreq / considered.length;
+  }
+
+  return {
+    totalAlunos: alunos.length,
+    evadidosCount,
+    avgFreq,
+  };
+}
+
+function renderResumoTurmasPage() {
+  const tbody = document.getElementById("resumo-turmas-tbody");
+  if (!tbody) return;
+
+  const saved = getSavedModels();
+  const keys = Object.keys(saved);
+  const query = (document.getElementById("resumo-busca-turma")?.value || "").trim().toLowerCase();
+  const includeEvadidos = Boolean(document.getElementById("resumo-toggle-evadidos")?.checked);
+  const showArchived = document.getElementById("resumo-toggle-arquivadas")?.checked !== false;
+
+  let ativasCount = 0;
+  let arquivadasCount = 0;
+  let totalAlunosGlobal = 0;
+  const freqList = [];
+
+  const rows = [];
+  for (const key of keys) {
+    const model = saved[key] || {};
+    const isArchived = Boolean(model._archived);
+    if (isArchived) arquivadasCount++;
+    else ativasCount++;
+
+    const metrics = computeTurmaSummaryMetrics(model, includeEvadidos);
+    totalAlunosGlobal += metrics.totalAlunos;
+    if (metrics.avgFreq !== null) freqList.push(metrics.avgFreq);
+
+    if (!showArchived && isArchived) continue;
+
+    const curso = model.curso || model.disciplina || "-";
+    if (query && !key.toLowerCase().includes(query) && !curso.toLowerCase().includes(query)) {
+      continue;
+    }
+
+    rows.push({ key, model, isArchived, curso, metrics });
+  }
+
+  rows.sort((a, b) => Number(a.isArchived) - Number(b.isArchived));
+
+  const kpiAtivas = document.getElementById("resumo-kpi-ativas");
+  const kpiArquivadas = document.getElementById("resumo-kpi-arquivadas");
+  const kpiAlunos = document.getElementById("resumo-kpi-alunos");
+  const kpiFreq = document.getElementById("resumo-kpi-freq");
+
+  if (kpiAtivas) kpiAtivas.textContent = String(ativasCount);
+  if (kpiArquivadas) kpiArquivadas.textContent = String(arquivadasCount);
+  if (kpiAlunos) kpiAlunos.textContent = String(totalAlunosGlobal);
+  if (kpiFreq) {
+    kpiFreq.textContent = freqList.length > 0
+      ? `${(freqList.reduce((a, b) => a + b, 0) / freqList.length).toFixed(1)}%`
+      : "--%";
+  }
+
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="padding: 24px; text-align: center; color: #8C7362;">Nenhuma turma encontrada para os filtros atuais.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = "";
+  for (const row of rows) {
+    const tr = document.createElement("tr");
+    tr.style.borderBottom = "1px solid #F0EAE0";
+    if (row.isArchived) tr.style.opacity = "0.7";
+
+    const inicio = row.model.dataInicio || "-";
+    const fim = row.model.dataTermino || row.model.dataFim || "-";
+    const turno = row.model.turno || row.model.horario || "-";
+    const ch = row.model.cargaHoraria ? `${row.model.cargaHoraria}h` : "-";
+    const alunosTxt = row.metrics.evadidosCount > 0
+      ? `${row.metrics.totalAlunos} (${row.metrics.evadidosCount} evad.)`
+      : String(row.metrics.totalAlunos);
+    const freqTxt = row.metrics.avgFreq !== null ? `${row.metrics.avgFreq.toFixed(1)}%` : "--";
+    const statusBadge = row.isArchived
+      ? '<span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #EFECE6; color: #6B4C3B;">Arquivada</span>'
+      : '<span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #E6F4EA; color: #2E6F40;">Ativa</span>';
+
+    tr.innerHTML = `
+      <td style="padding: 12px 14px;">
+        <div style="font-weight: 600; color: #3A1E11;">${row.key}</div>
+        <div style="font-size: 12px; color: #6B4C3B;">${row.curso}</div>
+      </td>
+      <td style="padding: 12px 14px; color: #4E2A18;">
+        <div>${inicio} → ${fim}</div>
+        <div style="font-size: 12px; color: #8C7362;">${turno}</div>
+      </td>
+      <td style="padding: 12px 14px; font-weight: 600; color: #4E2A18;">${ch}</td>
+      <td style="padding: 12px 14px; color: #4E2A18;">${alunosTxt}</td>
+      <td style="padding: 12px 14px; font-weight: 600; color: #2E6F40;">${freqTxt}</td>
+      <td style="padding: 12px 14px;">${statusBadge}</td>
+      <td style="padding: 12px 14px; text-align: right; white-space: nowrap;"></td>
+    `;
+
+    const actionsTd = tr.lastElementChild;
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "stitch-dropdown-archive-btn";
+    openBtn.style.marginRight = "6px";
+    openBtn.textContent = "Abrir";
+    openBtn.addEventListener("click", () => {
+      const select = document.getElementById("presetSelect");
+      if (select) {
+        select.value = "SAVED_" + row.key;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      const cronoTab = document.querySelector('.app-tab[data-tab="tab-cronograma"]');
+      if (cronoTab) cronoTab.click();
+    });
+
+    const archBtn = document.createElement("button");
+    archBtn.type = "button";
+    archBtn.className = "stitch-dropdown-archive-btn" + (row.isArchived ? " is-unarchive" : "");
+    archBtn.textContent = row.isArchived ? "Desarquivar" : "Arquivar";
+    archBtn.addEventListener("click", () => {
+      toggleArchiveModel(row.key, !row.isArchived);
+    });
+
+    actionsTd.appendChild(openBtn);
+    actionsTd.appendChild(archBtn);
+    tbody.appendChild(tr);
+  }
+}
+
+function initResumoTurmasEvents() {
+  const busca = document.getElementById("resumo-busca-turma");
+  const toggleEvadidos = document.getElementById("resumo-toggle-evadidos");
+  const toggleArquivadas = document.getElementById("resumo-toggle-arquivadas");
+  const tabBtn = document.querySelector('.app-tab[data-tab="tab-resumo-turmas"]');
+
+  if (busca) busca.addEventListener("input", renderResumoTurmasPage);
+  if (toggleEvadidos) toggleEvadidos.addEventListener("change", renderResumoTurmasPage);
+  if (toggleArquivadas) toggleArquivadas.addEventListener("change", renderResumoTurmasPage);
+  if (tabBtn) tabBtn.addEventListener("click", renderResumoTurmasPage);
 }
 
 function saveCurrentModel() {
@@ -3192,6 +3466,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initPanelResizer();
 
   populatePresetDropdown();
+  initPresetDropdownEvents();
+  initResumoTurmasEvents();
   populateHorarioPresetDropdown();
 
   // 1. Vincular Seletor de Presets / Modelos

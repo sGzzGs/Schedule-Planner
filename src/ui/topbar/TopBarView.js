@@ -23,7 +23,7 @@ export class TopBarView {
     this.onExportPdf = options.onExportPdf || (() => {});
 
     this.currentTab = "tab-cronograma";
-    this.tabOrder = ["tab-cronograma", "tab-compensacao", "tab-calendario"];
+    this.tabOrder = ["tab-cronograma", "tab-compensacao", "tab-calendario", "tab-resumo-turmas"];
 
     this._bindElements();
   }
