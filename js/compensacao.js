@@ -311,7 +311,7 @@ const CompState = {
   mesNavegacao: null,
 
   /** @type {number|string} Quantidade de meses visíveis de uma vez (1, 2, 3, 6 ou 'todos') */
-  qtdMesesExibicao: 1,
+  qtdMesesExibicao: 2,
 
   /** @type {string|null} ISO date da coluna de data atualmente destacada/acesa na Tabela Geral */
   colunaDataDestacada: null,
