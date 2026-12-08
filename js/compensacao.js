@@ -498,6 +498,8 @@ function compSincronizarAbaMae() {
         faltasPorAluno: { ...CompState.faltasPorAluno },
         overrides: { ...CompState.overrides },
         observacoesPorDia: { ...CompState.observacoesPorDia },
+      anotacoesDiario: typeof CompState.anotacoesDiario === 'string' ? CompState.anotacoesDiario : '',
+      anotacoesDiarioUpdatedAt: typeof CompState.anotacoesDiarioUpdatedAt === 'string' ? CompState.anotacoesDiarioUpdatedAt : '',
         manualFlagAlunos: { ...(CompState.manualFlagAlunos || {}) },
         evadidosPorAluno: { ...(CompState.evadidosPorAluno || {}) },
         coordenacao: { ...CompState.coordenacao },
@@ -527,6 +529,8 @@ function compSincronizarAbaMae() {
         CompState.faltasPorAluno = salvo.faltasPorAluno || {};
         CompState.overrides = salvo.overrides || {};
         CompState.observacoesPorDia = salvo.observacoesPorDia || {};
+        CompState.anotacoesDiario = typeof salvo.anotacoesDiario === 'string' ? salvo.anotacoesDiario : '';
+        CompState.anotacoesDiarioUpdatedAt = typeof salvo.anotacoesDiarioUpdatedAt === 'string' ? salvo.anotacoesDiarioUpdatedAt : '';
         CompState.manualFlagAlunos = salvo.manualFlagAlunos ? { ...salvo.manualFlagAlunos } : {};
         CompState.evadidosPorAluno = salvo.evadidosPorAluno ? { ...salvo.evadidosPorAluno } : {};
         if (salvo.coordenacao) CompState.coordenacao = { ...salvo.coordenacao };
@@ -540,6 +544,8 @@ function compSincronizarAbaMae() {
         CompState.faltasPorAluno = modelTurma.faltasPorAluno ? { ...modelTurma.faltasPorAluno } : {};
         CompState.overrides = modelTurma.overrides ? { ...modelTurma.overrides } : {};
         CompState.observacoesPorDia = modelTurma.observacoesPorDia ? { ...modelTurma.observacoesPorDia } : {};
+        CompState.anotacoesDiario = typeof modelTurma.anotacoesDiario === 'string' ? modelTurma.anotacoesDiario : '';
+        CompState.anotacoesDiarioUpdatedAt = typeof modelTurma.anotacoesDiarioUpdatedAt === 'string' ? modelTurma.anotacoesDiarioUpdatedAt : '';
         CompState.manualFlagAlunos = modelTurma.manualFlagAlunos ? { ...modelTurma.manualFlagAlunos } : {};
         CompState.evadidosPorAluno = modelTurma.evadidosPorAluno ? { ...modelTurma.evadidosPorAluno } : {};
         CompState.coordenacaoPorAluno = modelTurma.coordenacaoPorAluno ? { ...modelTurma.coordenacaoPorAluno } : {};
@@ -553,6 +559,8 @@ function compSincronizarAbaMae() {
         CompState.faltasPorAluno = salvoGeral.faltasPorAluno || {};
         CompState.overrides = salvoGeral.overrides || {};
         CompState.observacoesPorDia = salvoGeral.observacoesPorDia || {};
+        CompState.anotacoesDiario = typeof salvoGeral.anotacoesDiario === 'string' ? salvoGeral.anotacoesDiario : '';
+        CompState.anotacoesDiarioUpdatedAt = typeof salvoGeral.anotacoesDiarioUpdatedAt === 'string' ? salvoGeral.anotacoesDiarioUpdatedAt : '';
         CompState.manualFlagAlunos = salvoGeral.manualFlagAlunos ? { ...salvoGeral.manualFlagAlunos } : {};
         CompState.evadidosPorAluno = salvoGeral.evadidosPorAluno ? { ...salvoGeral.evadidosPorAluno } : {};
         if (salvoGeral.coordenacao) CompState.coordenacao = { ...salvo.coordenacao };
@@ -570,6 +578,8 @@ function compSincronizarAbaMae() {
         CompState.faltasPorAluno = salvo?.faltasPorAluno || {};
         CompState.overrides = salvo?.overrides || {};
         CompState.observacoesPorDia = salvo?.observacoesPorDia || {};
+        CompState.anotacoesDiario = typeof salvo?.anotacoesDiario === 'string' ? salvo.anotacoesDiario : '';
+        CompState.anotacoesDiarioUpdatedAt = typeof salvo?.anotacoesDiarioUpdatedAt === 'string' ? salvo.anotacoesDiarioUpdatedAt : '';
         CompState.manualFlagAlunos = salvo?.manualFlagAlunos || {};
         CompState.evadidosPorAluno = salvo?.evadidosPorAluno || {};
         CompState.coordenacaoPorAluno = salvo?.coordenacaoPorAluno || {};
@@ -589,6 +599,8 @@ function compSincronizarAbaMae() {
           faltasPorAluno: { ...CompState.faltasPorAluno },
           overrides: { ...CompState.overrides },
           observacoesPorDia: { ...CompState.observacoesPorDia },
+      anotacoesDiario: typeof CompState.anotacoesDiario === 'string' ? CompState.anotacoesDiario : '',
+      anotacoesDiarioUpdatedAt: typeof CompState.anotacoesDiarioUpdatedAt === 'string' ? CompState.anotacoesDiarioUpdatedAt : '',
           manualFlagAlunos: { ...(CompState.manualFlagAlunos || {}) },
           evadidosPorAluno: { ...(CompState.evadidosPorAluno || {}) },
           coordenacao: { ...CompState.coordenacao },
@@ -4985,6 +4997,8 @@ function compSalvarTurmaAtualStorage(options = {}) {
       faltasPorAluno: { ...CompState.faltasPorAluno },
       overrides: { ...CompState.overrides },
       observacoesPorDia: { ...CompState.observacoesPorDia },
+      anotacoesDiario: typeof CompState.anotacoesDiario === 'string' ? CompState.anotacoesDiario : '',
+      anotacoesDiarioUpdatedAt: typeof CompState.anotacoesDiarioUpdatedAt === 'string' ? CompState.anotacoesDiarioUpdatedAt : '',
       manualFlagAlunos: { ...(CompState.manualFlagAlunos || {}) },
       evadidosPorAluno: { ...(CompState.evadidosPorAluno || {}) },
       coordenacao: { ...CompState.coordenacao },
@@ -6322,6 +6336,8 @@ function compInit() {
   const btnAdd = document.getElementById('comp-btn-add-alunos');
   if (btnAdd) btnAdd.addEventListener('click', compAdicionarAlunos);
 
+  compInitAnotacoesDiario();
+
   const textarea = document.getElementById('comp-aluno-input');
   if (textarea) {
     textarea.addEventListener('keydown', e => {
@@ -6566,4 +6582,156 @@ if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', compInit);
 } else {
   compInit();
+}
+
+// ============================================================================
+// ANOTAÇÕES LIVRES DO DIÁRIO DA TURMA
+// ============================================================================
+let compNotesSaveTimer = null;
+
+function compGetTurmaAtivaNotesData() {
+  if (typeof CompState === 'undefined') {
+    return { code: '', text: '', updatedAt: '' };
+  }
+  const code = (CompState.turmaInfo?.turma || document.getElementById('codigoTurma')?.value?.trim() || '').trim();
+  return {
+    code,
+    text: typeof CompState.anotacoesDiario === 'string' ? CompState.anotacoesDiario : '',
+    updatedAt: typeof CompState.anotacoesDiarioUpdatedAt === 'string' ? CompState.anotacoesDiarioUpdatedAt : ''
+  };
+}
+
+function compFormatarDataHoraCurta(date = new Date()) {
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `${dd}/${mm} ${hh}:${min}`;
+}
+
+function compExtrairUltimosRegistros(texto, maxChars = 260, maxLines = 6) {
+  const trimmed = (texto || '').trim();
+  if (!trimmed) return '';
+  const lines = trimmed.split(/\r?\n/);
+  const tailLines = lines.slice(-maxLines).join('\n');
+  if (tailLines.length <= maxChars) {
+    return lines.length > maxLines ? `...\n${tailLines}` : tailLines;
+  }
+  return `...${tailLines.slice(-maxChars)}`;
+}
+
+function compAtualizarPreviewAnotacoes() {
+  const badge = document.getElementById('comp-notes-badge');
+  const previewBody = document.getElementById('comp-notes-preview-body');
+  const previewDate = document.getElementById('comp-notes-preview-date');
+  const { text, updatedAt } = compGetTurmaAtivaNotesData();
+  const hasNotes = text.trim().length > 0;
+
+  if (badge) badge.hidden = !hasNotes;
+  if (previewDate) previewDate.textContent = hasNotes && updatedAt ? updatedAt : '';
+  if (previewBody) {
+    previewBody.textContent = hasNotes
+      ? compExtrairUltimosRegistros(text)
+      : 'Nenhuma anotação para esta turma. Clique para escrever.';
+  }
+}
+
+function compSalvarAnotacoesDiario(texto) {
+  if (typeof CompState === 'undefined') return;
+
+  CompState.anotacoesDiario = texto;
+  CompState.anotacoesDiarioUpdatedAt = texto.trim() ? compFormatarDataHoraCurta() : '';
+
+  if (typeof compSalvarTurmaAtualStorage === 'function') {
+    compSalvarTurmaAtualStorage();
+  }
+  compAtualizarPreviewAnotacoes();
+
+  const statusEl = document.getElementById('comp-notes-save-status');
+  if (statusEl) statusEl.textContent = 'Salvo';
+}
+
+function compAbrirModalAnotacoes() {
+  const modal = document.getElementById('comp-modal-anotacoes-diario');
+  const textarea = document.getElementById('comp-notes-textarea');
+  const turmaLabel = document.getElementById('comp-notes-modal-turma');
+  const statusEl = document.getElementById('comp-notes-save-status');
+  if (!modal || !textarea) return;
+
+  const { code, text, updatedAt } = compGetTurmaAtivaNotesData();
+  if (turmaLabel) turmaLabel.textContent = code ? `Turma: ${code}` : 'Nenhuma turma selecionada';
+  textarea.value = text;
+  if (statusEl) statusEl.textContent = updatedAt ? `Última edição: ${updatedAt}` : '';
+
+  modal.style.display = 'flex';
+  setTimeout(() => textarea.focus(), 20);
+}
+
+function compFecharModalAnotacoes() {
+  const modal = document.getElementById('comp-modal-anotacoes-diario');
+  const textarea = document.getElementById('comp-notes-textarea');
+  if (compNotesSaveTimer) {
+    clearTimeout(compNotesSaveTimer);
+    compNotesSaveTimer = null;
+  }
+  if (textarea) {
+    compSalvarAnotacoesDiario(textarea.value);
+  }
+  if (modal) modal.style.display = 'none';
+}
+
+function compInserirDataHoraAnotacoes() {
+  const textarea = document.getElementById('comp-notes-textarea');
+  if (!textarea) return;
+
+  const stamp = `${compFormatarDataHoraCurta()} `;
+  const start = typeof textarea.selectionStart === 'number' ? textarea.selectionStart : textarea.value.length;
+  const end = typeof textarea.selectionEnd === 'number' ? textarea.selectionEnd : textarea.value.length;
+  const before = textarea.value.slice(0, start);
+  const after = textarea.value.slice(end);
+
+  textarea.value = before + stamp + after;
+  const newPos = start + stamp.length;
+  textarea.setSelectionRange(newPos, newPos);
+  textarea.focus();
+  compSalvarAnotacoesDiario(textarea.value);
+}
+
+function compInitAnotacoesDiario() {
+  const btn = document.getElementById('comp-btn-anotacoes-diario');
+  const wrapper = document.getElementById('comp-notes-wrapper');
+  const modal = document.getElementById('comp-modal-anotacoes-diario');
+  const backdrop = document.getElementById('comp-modal-anotacoes-backdrop');
+  const btnClose = document.getElementById('comp-modal-anotacoes-close');
+  const btnDone = document.getElementById('comp-modal-anotacoes-done');
+  const btnStamp = document.getElementById('comp-btn-inserir-datahora');
+  const textarea = document.getElementById('comp-notes-textarea');
+
+  if (btn) btn.addEventListener('click', compAbrirModalAnotacoes);
+  if (wrapper) wrapper.addEventListener('mouseenter', compAtualizarPreviewAnotacoes);
+  if (backdrop) backdrop.addEventListener('click', compFecharModalAnotacoes);
+  if (btnClose) btnClose.addEventListener('click', compFecharModalAnotacoes);
+  if (btnDone) btnDone.addEventListener('click', compFecharModalAnotacoes);
+  if (btnStamp) btnStamp.addEventListener('click', compInserirDataHoraAnotacoes);
+
+  if (textarea) {
+    textarea.addEventListener('input', () => {
+      const statusEl = document.getElementById('comp-notes-save-status');
+      if (statusEl) statusEl.textContent = 'Salvando...';
+      if (compNotesSaveTimer) clearTimeout(compNotesSaveTimer);
+      compNotesSaveTimer = setTimeout(() => {
+        compSalvarAnotacoesDiario(textarea.value);
+      }, 300);
+    });
+  }
+
+  if (modal) {
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && modal.style.display !== 'none') {
+        compFecharModalAnotacoes();
+      }
+    });
+  }
+
+  compAtualizarPreviewAnotacoes();
 }

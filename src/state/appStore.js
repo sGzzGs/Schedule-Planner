@@ -29,6 +29,8 @@ import { createStore } from "./createStore.js";
  * @property {Record<string, Record<string, number>>} faltasPorAluno
  * @property {Record<string, Record<string, any>>} overrides
  * @property {Record<string, Record<string, string>>} observacoesPorDia
+ * @property {string} [anotacoesDiario]
+ * @property {string} [anotacoesDiarioUpdatedAt]
  * @property {Record<string, boolean>} manualFlagAlunos
  * @property {Record<string, boolean>} evadidosPorAluno
  * @property {Record<string, any>} coordenacaoPorAluno
@@ -127,6 +129,8 @@ export const AppActions = {
           faltasPorAluno: {},
           overrides: {},
           observacoesPorDia: {},
+          anotacoesDiario: "",
+          anotacoesDiarioUpdatedAt: "",
           manualFlagAlunos: {},
           evadidosPorAluno: {},
           coordenacaoPorAluno: {},
@@ -152,6 +156,8 @@ export const AppActions = {
         faltasPorAluno: {},
         overrides: {},
         observacoesPorDia: {},
+        anotacoesDiario: "",
+        anotacoesDiarioUpdatedAt: "",
         manualFlagAlunos: {},
         evadidosPorAluno: {},
         coordenacaoPorAluno: {},

@@ -4386,3 +4386,91 @@ textarea.is-overflow {
   opacity: 0.45;
   transform: none !important;
 }
+
+/* Botão Anotações do Diário + Hover Preview */
+.stitch-notes-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.stitch-btn-notes {
+  position: relative;
+  background: #FFFDF8 !important;
+  border: 1px solid #E2D5B5 !important;
+  color: #6F3E24 !important;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.stitch-btn-notes:hover {
+  background: #FEF3C7 !important;
+  border-color: #D97706 !important;
+  color: #92400E !important;
+}
+
+.stitch-notes-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #D97706;
+  border: 1.5px solid #FFFFFF;
+}
+
+.stitch-notes-hover-preview {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: 310px;
+  max-width: 85vw;
+  background: #FFFFFF;
+  border: 1px solid #E8DCB8;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(74, 42, 26, 0.14);
+  padding: 12px 14px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.stitch-notes-wrapper:hover .stitch-notes-hover-preview,
+.stitch-notes-wrapper:focus-within .stitch-notes-hover-preview {
+  display: block;
+}
+
+.stitch-notes-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #F3ECE0;
+}
+
+.stitch-notes-preview-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4E2A18;
+}
+
+.stitch-notes-preview-date {
+  font-size: 11px;
+  color: #8C6D53;
+  font-weight: 500;
+}
+
+.stitch-notes-preview-body {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #5C4332;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 135px;
+  overflow: hidden;
+}
