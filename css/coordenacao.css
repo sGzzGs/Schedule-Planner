@@ -13,21 +13,21 @@
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  background-color: var(--card-bg, #ffffff);
+  background-color: var(--bg-surface, #ffffff);
   border: 1px solid var(--border-color, #e8e2d5);
   border-radius: 8px;
-  color: #311607;
+  color: var(--text-primary, #311607);
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(49, 22, 7, 0.05);
+  box-shadow: var(--stitch-shadow-subtle);
 }
 
 .stitch-btn-auth-login:hover {
-  background-color: #f4ede0;
-  border-color: #83746e;
+  background-color: var(--bg-secondary, #f4ede0);
+  border-color: var(--border-strong, #83746e);
   transform: translateY(-1px);
 }
 
@@ -36,10 +36,10 @@
   align-items: center;
   gap: 10px;
   padding: 4px 12px;
-  background-color: #ffffff;
-  border: 1px solid #e8e2d5;
+  background-color: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, #e8e2d5);
   border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(49, 22, 7, 0.06);
+  box-shadow: var(--stitch-shadow-subtle);
 }
 
 .stitch-user-avatar {
@@ -116,12 +116,13 @@
 .auth-modal-card {
   width: 100%;
   max-width: 440px;
-  background-color: #fff9ec;
-  border: 1px solid #d5c3bc;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
-  box-shadow: 0 16px 36px rgba(49, 22, 7, 0.18);
+  box-shadow: var(--shadow-lg);
   overflow: hidden;
   animation: authModalFadeIn 0.25s ease-out;
+  color: var(--text-primary);
 }
 
 @keyframes authModalFadeIn {
@@ -137,8 +138,8 @@
 
 .auth-modal-header {
   padding: 20px 24px 16px;
-  border-bottom: 1px solid #e8e2d5;
-  background-color: #f4ede0;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-tertiary);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -146,11 +147,12 @@
 
 .auth-modal-tabs {
   display: flex;
-  background-color: #e8e2d5;
+  background-color: var(--bg-tertiary);
   padding: 4px;
   border-radius: 10px;
   gap: 4px;
   margin: 16px 24px 0;
+  border: 1px solid var(--border-color);
 }
 
 .auth-modal-tab-btn {
@@ -159,7 +161,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: #6b5b50;
+  color: var(--text-secondary);
   background: transparent;
   border: none;
   border-radius: 8px;
@@ -169,9 +171,9 @@
 }
 
 .auth-modal-tab-btn.is-active {
-  background-color: #ffffff;
-  color: #311607;
-  box-shadow: 0 1px 3px rgba(49, 22, 7, 0.08);
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .auth-modal-body {
@@ -187,7 +189,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 12px;
   font-weight: 600;
-  color: #51443f;
+  color: var(--text-secondary);
   margin-bottom: 6px;
 }
 
@@ -196,24 +198,24 @@
   padding: 10px 14px;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 14px;
-  background-color: #ffffff;
-  border: 1px solid #d5c3bc;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  color: #1e1c14;
+  color: var(--text-primary);
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
   box-sizing: border-box;
 }
 
 .auth-field-input:focus {
-  border-color: #4a2a1a;
-  box-shadow: 0 0 0 3px rgba(74, 42, 26, 0.12);
+  border-color: var(--accent-btn);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
 .auth-submit-btn {
   width: 100%;
   padding: 12px;
-  background-color: #4a2a1a;
+  background-color: var(--accent-btn);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -225,7 +227,7 @@
 }
 
 .auth-submit-btn:hover {
-  background-color: #311607;
+  background-color: var(--accent-btn-hover);
 }
 
 /* ==========================================================================

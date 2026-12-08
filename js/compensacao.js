@@ -6174,6 +6174,12 @@ function compAbrirVariaveisNovaAbaNavegador() {
     `;
   });
 
+  const isDarkTab = document.documentElement.getAttribute('data-theme') === 'conforto visual';
+  const tabBg = isDarkTab ? '#12151A' : '#f8fafc';
+  const tabText = isDarkTab ? '#E2E8F0' : '#0f172a';
+  const tabCard = isDarkTab ? '#1A1E26' : '#ffffff';
+  const tabBorder = isDarkTab ? '#2E3543' : '#e2e8f0';
+  const tabMuted = isDarkTab ? '#94A3B8' : '#64748b';
   const html = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6182,10 +6188,10 @@ function compAbrirVariaveisNovaAbaNavegador() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background: #f8fafc; color: #0f172a; padding: 24px; }
-    .header { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-    .header h1 { font-size: 20px; color: #0f172a; display: flex; align-items: center; gap: 8px; }
-    .header p { font-size: 13px; color: #64748b; margin-top: 4px; }
+    body { background: ${tabBg}; color: ${tabText}; padding: 24px; }
+    .header { background: ${tabCard}; border: 1px solid ${tabBorder}; border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .header h1 { font-size: 20px; color: ${tabText}; display: flex; align-items: center; gap: 8px; }
+    .header p { font-size: 13px; color: ${tabMuted}; margin-top: 4px; }
     .banner { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #f1f5f9; font-size: 12.5px; }
     .banner-item strong { color: #0284c7; }
     .controls { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; justify-content: space-between; }

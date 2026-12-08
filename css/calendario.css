@@ -9,8 +9,8 @@
    ISOLAMENTO E CONTAINER DA ABA CALENDÁRIO
    ========================================================================== */
 #tab-calendario {
-  background-color: #F7F4EC !important;
-  color: #4A2A1A !important;
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
   font-family: 'Plus Jakarta Sans', sans-serif !important;
   -webkit-font-smoothing: antialiased;
   padding: 16px 24px !important;
@@ -86,7 +86,7 @@
   transition: all 0.15s ease;
   user-select: none;
   border: 1.5px solid transparent;
-  color: #4A2A1A;
+  color: var(--text-primary);
   background-color: transparent;
   box-sizing: border-box;
 }
@@ -336,9 +336,9 @@
 .cal-tooltip {
   position: fixed;
   z-index: 99999;
-  background: #FFFFFF;
-  border: 1px solid #E8E2D5;
-  box-shadow: 0 10px 25px -5px rgba(74, 42, 26, 0.15), 0 8px 10px -6px rgba(74, 42, 26, 0.1);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--stitch-shadow-card-hover);
   border-radius: 12px;
   padding: 10px 14px;
   pointer-events: none;
@@ -354,13 +354,13 @@
 .cal-tooltip-header {
   font-size: 11px;
   font-weight: 700;
-  color: #8D7B6F;
+  color: var(--text-secondary);
 }
 
 .cal-tooltip-title {
   font-size: 13px;
   font-weight: 800;
-  color: #4A2A1A;
+  color: var(--text-primary);
   line-height: 1.25;
 }
 
@@ -386,10 +386,10 @@
    MODAL DE ADICIONAR / REMOVER DIA (ESTILO STITCH)
    ========================================================================== */
 #cal-modal-custom .day-modal-card {
-  background-color: #FAF8F3;
-  border: 1px solid #E8E2D5;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
-  box-shadow: 0 20px 25px -5px rgba(74, 42, 26, 0.1), 0 8px 10px -6px rgba(74, 42, 26, 0.05);
+  box-shadow: var(--stitch-shadow-card-hover);
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
@@ -407,16 +407,16 @@
 .cal-minimalist-card {
   position: fixed;
   z-index: 99999;
-  background: #FAF8F3;
-  border: 1.5px solid #E8E2D5;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-color);
   border-radius: 16px;
-  box-shadow: 0 12px 30px -4px rgba(74, 42, 26, 0.18), 0 4px 12px -2px rgba(74, 42, 26, 0.08);
+  box-shadow: var(--stitch-shadow-card-hover);
   padding: 16px;
   width: 310px;
   max-width: 92vw;
   box-sizing: border-box;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  color: #4A2A1A;
+  color: var(--text-primary);
   animation: calMenuFadeIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -441,19 +441,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #FFFFFF;
-  border: 1px solid #E8E2D5;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 600;
-  color: #4A2A1A;
+  color: var(--text-primary);
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .cal-slider-dropdown-btn:hover {
-  border-color: #D5CCA8;
+  border-color: var(--border-strong);
 }
 
 .cal-slider-dropdown-options {
@@ -461,9 +461,9 @@
   opacity: 0;
   overflow: hidden;
   transition: max-height 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, margin 0.2s ease;
-  background: #FFFFFF;
+  background: var(--bg-surface);
   border-radius: 10px;
-  border: 0 solid #E8E2D5;
+  border: 0 solid var(--border-color);
   margin-top: 0;
   box-sizing: border-box;
 }
@@ -473,7 +473,7 @@
   opacity: 1;
   border-width: 1px;
   margin-top: 6px;
-  box-shadow: 0 6px 18px rgba(74, 42, 26, 0.1);
+  box-shadow: var(--stitch-shadow-card);
   overflow-y: auto;
 }
 
@@ -483,13 +483,13 @@
   gap: 8px;
   padding: 8px 12px;
   font-size: 12px;
-  color: #4A2A1A;
+  color: var(--text-primary);
   cursor: pointer;
   transition: background 0.12s;
 }
 
 .cal-dropdown-item:hover {
-  background: #FAF8F3;
+  background: var(--bg-secondary);
 }
 
 .cal-color-bubble {

@@ -16,12 +16,17 @@
   }
 
   html, body {
+    color-scheme: light !important;
     width: 210mm !important;
     height: 297mm !important;
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
     overflow: hidden !important;
+  }
+
+  .page-a4 {
+    filter: none !important;
   }
 
   /* Ocultar todos os painéis e controles de tela */

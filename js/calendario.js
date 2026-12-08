@@ -782,42 +782,42 @@ function calAbrirMenuMinimalista(dateKey, posX, posY, isCentered = false) {
     <!-- Top Header do Menu -->
     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
       <div>
-        <div style="font-size: 13px; font-weight: 800; color: #4A2A1A; line-height: 1.3;">${dataDisplay}</div>
-        <div style="font-size: 11px; color: #8D7B6F; margin-top: 2px;">
+        <div style="font-size: 13px; font-weight: 800; color: var(--text-primary); line-height: 1.3;">${dataDisplay}</div>
+        <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">
           ${hasExisting ? "Editar ou excluir feriado deste dia" : "Definir novo feriado ou evento"}
         </div>
       </div>
       <div style="display: flex; align-items: center; gap: 6px;">
-        <label for="cal-min-plus-days-input" style="font-size: 11px; font-weight: 700; color: #4A2A1A; white-space: nowrap;" title="Aplicar também aos próximos N dias consecutivos">+ dias:</label>
-        <input type="number" id="cal-min-plus-days-input" value="0" min="0" step="1" style="width: 52px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E8E2D5; border-radius: 6px; padding: 4px 6px; font-size: 12px; font-family: inherit; color: #4A2A1A; text-align: center; outline: none;">
-        <button type="button" onclick="calFecharMenuMinimalista()" style="background: transparent; border: none; font-size: 18px; line-height: 1; color: #8D7B6F; cursor: pointer; padding: 2px;" title="Fechar">&times;</button>
+        <label for="cal-min-plus-days-input" style="font-size: 11px; font-weight: 700; color: var(--text-primary); white-space: nowrap;" title="Aplicar também aos próximos N dias consecutivos">+ dias:</label>
+        <input type="number" id="cal-min-plus-days-input" value="0" min="0" step="1" style="width: 52px; box-sizing: border-box; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; padding: 4px 6px; font-size: 12px; font-family: inherit; color: var(--text-primary); text-align: center; outline: none;">
+        <button type="button" onclick="calFecharMenuMinimalista()" style="background: transparent; border: none; font-size: 18px; line-height: 1; color: var(--text-secondary); cursor: pointer; padding: 2px;" title="Fechar">&times;</button>
       </div>
     </div>
 
     <!-- Campo Data (se aberto pelo topo sem dia específico) -->
     ${!dateKey ? `
       <div style="margin-bottom: 12px;">
-        <label for="cal-min-date-input" style="display: block; font-size: 11px; font-weight: 700; color: #4A2A1A; margin-bottom: 4px;">Data:</label>
-        <input type="date" id="cal-min-date-input" value="${_calAnoExibido}-01-01" style="width: 100%; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E8E2D5; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-family: inherit; color: #4A2A1A; outline: none;">
+        <label for="cal-min-date-input" style="display: block; font-size: 11px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Data:</label>
+        <input type="date" id="cal-min-date-input" value="${_calAnoExibido}-01-01" style="width: 100%; box-sizing: border-box; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-family: inherit; color: var(--text-primary); outline: none;">
       </div>
     ` : ""}
 
     <!-- Campo Descrição -->
     <div style="margin-bottom: 12px;">
-      <label for="cal-min-desc-input" style="display: block; font-size: 11px; font-weight: 700; color: #4A2A1A; margin-bottom: 4px;">Descrição:</label>
-      <input type="text" id="cal-min-desc-input" value="${descInicial}" placeholder="Ex: Feriado, Recesso Escolar..." style="width: 100%; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E8E2D5; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-family: inherit; color: #4A2A1A; outline: none;">
+      <label for="cal-min-desc-input" style="display: block; font-size: 11px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Descrição:</label>
+      <input type="text" id="cal-min-desc-input" value="${descInicial}" placeholder="Ex: Feriado, Recesso Escolar..." style="width: 100%; box-sizing: border-box; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 7px 10px; font-size: 12px; font-family: inherit; color: var(--text-primary); outline: none;">
     </div>
 
     <!-- Slider Dropdown do Tipo -->
     <div style="margin-bottom: 16px;">
-      <label style="display: block; font-size: 11px; font-weight: 700; color: #4A2A1A; margin-bottom: 4px;">Tipo:</label>
+      <label style="display: block; font-size: 11px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Tipo:</label>
       <div class="cal-slider-dropdown-wrap">
         <button type="button" id="cal-dropdown-trigger" class="cal-slider-dropdown-btn" onclick="calToggleSliderDropdown(event)">
           <span style="display: flex; align-items: center; gap: 8px;">
             <span id="cal-selected-bubble" class="cal-color-bubble" style="background: ${catAtiva.cor};"></span>
             <span id="cal-selected-label">${catAtiva.label}</span>
           </span>
-          <svg style="width: 14px; height: 14px; color: #8D7B6F;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <svg style="width: 14px; height: 14px; color: var(--text-secondary);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
         </button>
 
         <div id="cal-dropdown-options" class="cal-slider-dropdown-options">
@@ -831,10 +831,10 @@ function calAbrirMenuMinimalista(dateKey, posX, posY, isCentered = false) {
       </div>
     </div>
 
-    <!-- Rodapé de Ações (Warm Timber) -->
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #E8E2D5;">
+    <!-- Rodapé de Ações -->
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color);">
       ${hasExisting ? `
-        <button type="button" onclick="calExcluirDiaMenu()" title="Excluir este feriado / tornar dia útil" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: #FDF2F2; border: 1px solid #FCA5A5; color: #DC2626; cursor: pointer; transition: background 0.15s;">
+        <button type="button" onclick="calExcluirDiaMenu()" title="Excluir este feriado / tornar dia útil" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(220, 38, 38, 0.35); color: #ef4444; cursor: pointer; transition: background 0.15s;">
           <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
@@ -842,10 +842,10 @@ function calAbrirMenuMinimalista(dateKey, posX, posY, isCentered = false) {
       ` : `<div></div>`}
 
       <div style="display: flex; gap: 8px; flex: 1; justify-content: flex-end;">
-        <button type="button" onclick="calFecharMenuMinimalista()" style="padding: 7px 12px; background: transparent; color: #8D7B6F; border: 1px solid #E8E2D5; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
+        <button type="button" onclick="calFecharMenuMinimalista()" style="padding: 7px 12px; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;">
           Cancelar
         </button>
-        <button type="button" onclick="calSalvarDiaMenu()" style="padding: 7px 16px; background: #4A2A1A; color: #FFFFFF; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s;">
+        <button type="button" onclick="calSalvarDiaMenu()" style="padding: 7px 16px; background: var(--accent-btn); color: #FFFFFF; border: none; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: background 0.15s;">
           Salvar
         </button>
       </div>

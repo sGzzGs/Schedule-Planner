@@ -8,37 +8,15 @@
 /* ==========================================================================
    TOKENS E PALETA DE CORES 1:1 STITCH
    ========================================================================== */
-:root {
-  --stitch-cream: #FAF6F0;
-  --stitch-cream-soft: #FDFBF7;
-  --stitch-cream-card: #FFFFFF;
-  --stitch-border: #EAE3D2;
-  --stitch-border-dark: #DFD7BF;
-  --stitch-text-primary: #4E2A18;
-  --stitch-text-secondary: #8C7769;
-  --stitch-primary-dark: #3A1E11;
-  --stitch-accent-red: #D93829;
-  --stitch-accent-red-dark: #C12719;
-  --stitch-accent-teal: #2A9D8F;
-  --stitch-accent-green: #34A853;
-  --stitch-accent-green-bg: #E8F5E9;
-  --stitch-accent-blue: #2D81DB;
-  --stitch-accent-blue-bg: #EAF3FC;
-  --stitch-tag-pill: #F5EFE6;
-  --stitch-active-pill: #3A1E11;
-
-  --stitch-shadow-card: 0 2px 8px -2px rgba(78, 42, 24, 0.05), 0 1px 3px -1px rgba(78, 42, 24, 0.04);
-  --stitch-shadow-card-hover: 0 8px 20px -4px rgba(78, 42, 24, 0.08), 0 3px 6px -2px rgba(78, 42, 24, 0.05);
-  --stitch-shadow-subtle: 0 1px 2px 0 rgba(78, 42, 24, 0.04);
-}
+/* Tokens --stitch-* definidos por tema em css/style.css */
 
 /* ==========================================================================
    TOPBAR 1:1 STITCH
    ========================================================================== */
 .app-topbar {
-  background-color: #FFFFFF !important;
-  border-bottom: 1px solid #EAE3D2 !important;
-  box-shadow: 0 1px 2px 0 rgba(78, 42, 24, 0.04) !important;
+  background-color: var(--stitch-cream-card) !important;
+  border-bottom: 1px solid var(--stitch-border) !important;
+  box-shadow: var(--stitch-shadow-subtle) !important;
   padding: 10px 24px !important;
   display: flex !important;
   align-items: center !important;
@@ -385,14 +363,14 @@
   height: 8px;
 }
 #tab-cronograma::-webkit-scrollbar-track {
-  background: #FAF6F0;
+  background: var(--scrollbar-track, #FAF6F0);
 }
 #tab-cronograma::-webkit-scrollbar-thumb {
-  background: #D8CEBC;
+  background: var(--scrollbar-thumb, #D8CEBC);
   border-radius: 9999px;
 }
 #tab-cronograma::-webkit-scrollbar-thumb:hover {
-  background: #BAAC96;
+  background: var(--scrollbar-thumb-hover, #BAAC96);
 }
 
 #tab-cronograma .app-container {
@@ -1150,16 +1128,16 @@
   left: 0;
   width: 268px;
   padding: 12px 14px 14px;
-  background-color: #ffffff;
+  background-color: var(--balloon-bg, #ffffff);
   background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(128, 128, 128, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 128, 128, 0.06) 1px, transparent 1px);
   background-size: 6px 6px;
-  color: #111111;
-  border: 3px solid #111111;
+  color: var(--balloon-text, #111111);
+  border: 3px solid var(--balloon-border, #111111);
   box-shadow:
-    0 0 0 2px #ffffff,
-    -4px 4px 0 2px #111111;
+    0 0 0 2px var(--balloon-bg, #ffffff),
+    -4px 4px 0 2px var(--balloon-border, #111111);
   z-index: 9999;
   pointer-events: none;
   opacity: 0;
@@ -1263,13 +1241,13 @@
 .pixel-balloon-body {
   font-size: 12px;
   line-height: 1.45;
-  color: #1f1f1f;
+  color: var(--balloon-text, #1f1f1f);
   font-weight: 500;
 }
 
 .pixel-balloon-body strong {
   font-weight: 800;
-  color: #000000;
+  color: var(--text-primary, #000000);
 }
 
 .pixel-balloon-next {

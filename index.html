@@ -3,6 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem("theme") || "solarized";
+        var aliases = { creme: "solarized", branco: "claro", dark: "conforto visual" };
+        var mapped = aliases[raw] || raw;
+        var valid = ["solarized", "claro", "conforto visual"];
+        var theme = valid.indexOf(mapped) !== -1 ? mapped : "solarized";
+        var isDark = theme === "conforto visual";
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.classList.toggle("dark", isDark);
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute("content", isDark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
   <title>Gerador de Cronograma de Aulas | SENAI FR-1.02-66A</title>
   <meta name="description" content="Aplicação web para geração automatizada de cronogramas de aulas no modelo oficial SENAI FR-1.02-66A com cálculo de dias letivos, feriados e exportação para PDF.">
 
@@ -42,47 +59,47 @@
       theme: {
         extend: {
           colors: {
-            "primary": "#311607",
-            "primary-container": "#4a2a1a",
-            "on-primary": "#ffffff",
-            "secondary": "#6b5b50",
-            "secondary-container": "#f5ded0",
-            "surface": "#fff9ec",
-            "surface-container": "#f4ede0",
-            "surface-container-low": "#f9f3e6",
-            "surface-container-high": "#eee8db",
-            "surface-container-highest": "#e8e2d5",
-            "surface-container-lowest": "#ffffff",
-            "on-surface": "#1e1c14",
-            "on-surface-variant": "#51443f",
-            "outline": "#83746e",
-            "outline-variant": "#d5c3bc",
-            "error": "#ba1a1a",
-            "error-container": "#ffdad6",
+            "primary": "var(--tw-primary, #311607)",
+            "primary-container": "var(--tw-primary-container, #4a2a1a)",
+            "on-primary": "var(--tw-on-primary, #ffffff)",
+            "secondary": "var(--tw-secondary, #6b5b50)",
+            "secondary-container": "var(--tw-secondary-container, #f5ded0)",
+            "surface": "var(--tw-surface, #fff9ec)",
+            "surface-container": "var(--tw-surface-container, #f4ede0)",
+            "surface-container-low": "var(--tw-surface-container-low, #f9f3e6)",
+            "surface-container-high": "var(--tw-surface-container-high, #eee8db)",
+            "surface-container-highest": "var(--tw-surface-container-highest, #e8e2d5)",
+            "surface-container-lowest": "var(--tw-surface-container-lowest, #ffffff)",
+            "on-surface": "var(--tw-on-surface, #1e1c14)",
+            "on-surface-variant": "var(--tw-on-surface-variant, #51443f)",
+            "outline": "var(--tw-outline, #83746e)",
+            "outline-variant": "var(--tw-outline-variant, #d5c3bc)",
+            "error": "var(--tw-error, #ba1a1a)",
+            "error-container": "var(--tw-error-container, #ffdad6)",
             timber: {
-              50: '#FAF8F3',
-              100: '#F5EFEB',
-              200: '#E8E2D5',
-              300: '#D5C9B8',
-              400: '#C5BCAC',
-              500: '#8D7B6F',
-              600: '#6B584D',
-              700: '#553725',
-              800: '#4A2A1A',
-              900: '#321B0F',
+              50: 'var(--tw-timber-50, #FAF8F3)',
+              100: 'var(--tw-timber-100, #F5EFEB)',
+              200: 'var(--tw-timber-200, #E8E2D5)',
+              300: 'var(--tw-timber-300, #D5C9B8)',
+              400: 'var(--tw-timber-400, #C5BCAC)',
+              500: 'var(--tw-timber-500, #8D7B6F)',
+              600: 'var(--tw-timber-600, #6B584D)',
+              700: 'var(--tw-timber-700, #553725)',
+              800: 'var(--tw-timber-800, #4A2A1A)',
+              900: 'var(--tw-timber-900, #321B0F)',
             },
             amberSoft: {
-              50: '#FFFBEB',
-              100: '#FEF3C7',
-              200: '#FDE68A',
-              800: '#92400E',
+              50: 'var(--tw-amber-50, #FFFBEB)',
+              100: 'var(--tw-amber-100, #FEF3C7)',
+              200: 'var(--tw-amber-200, #FDE68A)',
+              800: 'var(--tw-amber-800, #92400E)',
             },
             accent: {
               purple: '#7C3AED',
               purpleHover: '#6D28D9',
-              purpleSoft: '#F5F3FF',
-              purpleBorder: '#DDD6FE',
-              purpleText: '#6D28D9'
+              purpleSoft: 'var(--tw-purple-soft, #F5F3FF)',
+              purpleBorder: 'var(--tw-purple-border, #DDD6FE)',
+              purpleText: 'var(--tw-purple-text, #6D28D9)'
             }
           },
           boxShadow: {
@@ -161,9 +178,9 @@
           </button>
           <div class="pixel-balloon" role="tooltip">
             <svg class="pixel-balloon-tail" viewBox="0 0 24 17" shape-rendering="crispEdges">
-              <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="#ffffff"/>
-              <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="#111111"/>
-              <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="#ffffff"/>
+              <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="var(--balloon-bg, #ffffff)"/>
+              <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="var(--balloon-border, #111111)"/>
+              <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="var(--balloon-bg, #ffffff)"/>
             </svg>
             <div class="pixel-balloon-title">SALVAR MODELO</div>
             <div class="pixel-balloon-body">Guarda a <strong>estrutura do cronograma</strong> (curso, horários e dias) na lista rápida para reutilizar em outras turmas.</div>
@@ -178,9 +195,9 @@
         </button>
           <div class="pixel-balloon" role="tooltip">
             <svg class="pixel-balloon-tail" viewBox="0 0 24 17" shape-rendering="crispEdges">
-              <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="#ffffff"/>
-              <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="#111111"/>
-              <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="#ffffff"/>
+              <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="var(--balloon-bg, #ffffff)"/>
+              <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="var(--balloon-border, #111111)"/>
+              <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="var(--balloon-bg, #ffffff)"/>
             </svg>
             <div class="pixel-balloon-title">SALVAR NA NUVEM</div>
             <div class="pixel-balloon-body">Salva imediatamente <strong>tudo da turma atual</strong> (cronograma, alunos, faltas e conteúdos) no navegador e no seu perfil na <strong>Nuvem</strong>.</div>
@@ -199,9 +216,9 @@
             </button>
             <div class="pixel-balloon" role="tooltip">
               <svg class="pixel-balloon-tail" viewBox="0 0 24 17" shape-rendering="crispEdges">
-                <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="#ffffff"/>
-                <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="#111111"/>
-                <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="#ffffff"/>
+                <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="var(--balloon-bg, #ffffff)"/>
+                <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="var(--balloon-border, #111111)"/>
+                <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="var(--balloon-bg, #ffffff)"/>
               </svg>
               <div class="pixel-balloon-header">
                 <div class="pixel-balloon-title">SALVAMENTO LOCAL</div>
@@ -211,15 +228,15 @@
                 <strong>Cinza:</strong> alterações pendentes.<br>
                 <strong>Preto:</strong> salvo no navegador (cache local).
               </div>
-              <div class="pixel-balloon-footer" style="margin-top:8px;padding-top:7px;border-top:1px dashed #c7b8a3;font-size:10.5px;line-height:1.35;color:#4a3f35;">
+              <div class="pixel-balloon-footer" style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border-color);font-size:10.5px;line-height:1.35;color:var(--text-secondary);">
                 <div id="local-save-status-text" style="margin-bottom:6px;">
                   Último salvamento local (cache): <strong id="local-save-timestamp">Ainda não registrado</strong>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button id="btn-balloon-download-backup" type="button" onclick="event.stopPropagation(); window.baixarBackupLocal && window.baixarBackupLocal();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#f5efe6;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
+                  <button id="btn-balloon-download-backup" type="button" onclick="event.stopPropagation(); window.baixarBackupLocal && window.baixarBackupLocal();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid var(--balloon-border);background:var(--bg-secondary);color:var(--text-primary);font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
                     ⬇ Baixar Backup
                   </button>
-                  <button id="btn-balloon-restore-backup" type="button" onclick="event.stopPropagation(); document.getElementById('input-balloon-restore-backup')?.click();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid #111;background:#fff;color:#111;font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
+                  <button id="btn-balloon-restore-backup" type="button" onclick="event.stopPropagation(); document.getElementById('input-balloon-restore-backup')?.click();" style="flex:1;min-width:105px;padding:4px 7px;border:1.5px solid var(--balloon-border);background:var(--bg-surface);color:var(--text-primary);font-size:10.5px;font-weight:700;cursor:pointer;border-radius:3px;">
                     ⬆ Restaurar
                   </button>
                   <input id="input-balloon-restore-backup" type="file" accept=".json,application/json" style="display:none;" onchange="window.restaurarBackupLocal && window.restaurarBackupLocal(this);" />
@@ -241,9 +258,9 @@
             </button>
             <div class="pixel-balloon" role="tooltip">
               <svg class="pixel-balloon-tail" viewBox="0 0 24 17" shape-rendering="crispEdges">
-                <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="#ffffff"/>
-                <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="#111111"/>
-                <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="#ffffff"/>
+                <path d="M2 0 H6 V3 H9 V6 H12 V9 H15 V12 H18 V17 H2 Z" fill="var(--balloon-bg, #ffffff)"/>
+                <path d="M2 0 H5 V3 H8 V6 H11 V9 H14 V12 H17 V17 H2 Z" fill="var(--balloon-border, #111111)"/>
+                <path d="M4 3 H6 V6 H9 V9 H12 V12 H15 V17 H4 Z" fill="var(--balloon-bg, #ffffff)"/>
               </svg>
               <div class="pixel-balloon-title">SINCRONIA NA NUVEM</div>
               <div class="pixel-balloon-body">
@@ -275,7 +292,7 @@
               <span id="topbar-user-name" class="stitch-user-name">Prof. Carlos</span>
               <span id="topbar-user-role" class="stitch-user-role">Coordenação</span>
             </div>
-            <svg class="profile-chevron-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#83746e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <svg class="profile-chevron-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </div>
           <button id="btn-topbar-logout" class="stitch-btn-logout" title="Sair da Conta" type="button">
             <i class="fa-solid fa-arrow-right-from-bracket"></i>
@@ -303,6 +320,12 @@
             </button>
           </div>
         </div>
+
+        <select id="theme-selector" class="stitch-models-select" aria-label="Selecionar tema visual" title="Tema visual (Creme, Branco ou Escuro)" style="width: auto; min-width: 92px; margin-left: 6px;">
+          <option value="solarized">Creme</option>
+          <option value="claro">Branco</option>
+          <option value="conforto visual">Escuro</option>
+        </select>
       </div>
     </div>
     <div class="topbar-scroll-indicator" id="topbar-scroll-indicator" aria-hidden="true">
@@ -473,8 +496,7 @@
         </div>
       </section>
 
-      <!-- Elementos ocultos para manter compatibilidade JS -->
-      <select id="theme-selector" style="display:none;"><option value="solarized">Solarized</option></select>
+      <!-- Elemento oculto para manter compatibilidade JS -->
       <button id="btn-reset-form" style="display:none;"></button>
     </aside>
 
@@ -561,7 +583,7 @@
           <div style="width: 100%; display: flex; align-items: center; justify-content: space-between; margin-top: 16px; margin-bottom: 12px; padding: 0 4px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #2A9D8F; display: inline-block;"></span>
-              <h3 style="font-size: 12px; font-weight: 700; color: #3A1E11; text-transform: uppercase; letter-spacing: 0.05em; margin: 0;">Encontros Individuais • Gestão Interativa</h3>
+              <h3 style="font-size: 12px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0;">Encontros Individuais • Gestão Interativa</h3>
               <span id="ch-progress-badge" class="stitch-tag-badge">0 Aulas</span>
             </div>
           </div>
@@ -2260,15 +2282,15 @@
     <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
       <div class="auth-modal-header">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="background: #4a2a1a; color: #fff; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px;">
+          <div style="background: var(--accent-btn); color: #fff; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px;">
             <i class="fa-solid fa-user-lock"></i>
           </div>
           <div>
-            <h3 id="auth-modal-title" style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #311607;">SENAI • Acesso Institucional</h3>
-            <span style="font-size: 11px; color: #6b5b50;">Docentes e Coordenação Pedagógica</span>
+            <h3 id="auth-modal-title" style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-primary);">SENAI • Acesso Institucional</h3>
+            <span style="font-size: 11px; color: var(--text-secondary);">Docentes e Coordenação Pedagógica</span>
           </div>
         </div>
-        <button type="button" class="day-modal-close" onclick="window.authService.fecharModalAuth()" title="Fechar janela" style="background: transparent; border: none; font-size: 20px; cursor: pointer; color: #83746e;">&times;</button>
+        <button type="button" class="day-modal-close" onclick="window.authService.fecharModalAuth()" title="Fechar janela" style="background: transparent; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);">&times;</button>
       </div>
 
       <!-- Abas: Entrar vs Primeiro Acesso -->
@@ -2286,13 +2308,13 @@
         <div class="auth-field-group">
           <label class="auth-field-label" for="auth-login-nif">NIF ou Usuário</label>
           <input type="text" id="auth-login-nif" class="auth-field-input" placeholder="Ex: SN0000" maxlength="14" required autocomplete="username">
-          <span style="font-size: 11px; color: #83746e; margin-top: 4px; display: block;">Digite seu NIF ou SN cadastrado.</span>
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Digite seu NIF ou SN cadastrado.</span>
         </div>
 
         <div class="auth-field-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <label class="auth-field-label" for="auth-login-senha" style="margin: 0;">Senha</label>
-            <a href="#" onclick="abrirModalResetSenha(event)" style="font-size: 11px; color: #4a2a1a; font-weight: 600; text-decoration: underline;">Esqueceu a senha?</a>
+            <a href="#" onclick="abrirModalResetSenha(event)" style="font-size: 11px; color: var(--accent-btn); font-weight: 600; text-decoration: underline;">Esqueceu a senha?</a>
           </div>
           <input type="password" id="auth-login-senha" class="auth-field-input" placeholder="••••••••" required autocomplete="current-password">
         </div>
@@ -2306,7 +2328,7 @@
 
       <!-- Formulário 2: Primeiro Acesso (Ativar NIF autorizado pela Coordenação) -->
       <form id="form-auth-register" class="auth-modal-body" style="display: none;" onsubmit="executarPrimeiroAcesso(event)">
-        <div style="padding: 8px 12px; background: #fef3c7; border: 1px solid #fde68a; border-radius: 6px; color: #92400e; font-size: 11.5px; margin-bottom: 14px;">
+        <div class="auth-info-banner">
           ℹ️ O seu NIF deve ter sido pré-cadastrado pela Coordenação. Digite seu NIF e confirme sua senha.
         </div>
 
@@ -2317,26 +2339,26 @@
         </div>
 
         <!-- Exibição automática do Nome do Docente identificado no cadastro prévio da Coordenação -->
-        <div id="auth-reg-nome-preview-group" style="display: none; padding: 8px 12px; background: #FAF6EC; border: 1px solid #E8DEC7; border-radius: 6px; margin-bottom: 12px;">
-          <span style="font-size: 11px; color: #73634F; display: block; font-weight: 500;">Docente Pré-Cadastrado:</span>
-          <strong id="auth-reg-nome-preview" style="font-size: 12.5px; color: #4A2A1A;"></strong>
+        <div id="auth-reg-nome-preview-group" style="display: none; padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 6px; margin-bottom: 12px;">
+          <span style="font-size: 11px; color: var(--text-secondary); display: block; font-weight: 500;">Docente Pré-Cadastrado:</span>
+          <strong id="auth-reg-nome-preview" style="font-size: 12.5px; color: var(--text-primary);"></strong>
         </div>
 
         <!-- Campo 2: Senha padrão (senai102) -->
         <div class="auth-field-group">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
             <label class="auth-field-label" for="auth-reg-senha-padrao" style="margin: 0;">Senha padrão:</label>
-            <span style="font-size: 10.5px; color: #92400e; background: #fef3c7; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Padrão institucional</span>
+            <span class="auth-badge-institucional">Padrão institucional</span>
           </div>
-          <input type="text" id="auth-reg-senha-padrao" class="auth-field-input font-mono" value="senai102" required readonly style="background: #faf7f2; cursor: default; color: #51443f; font-weight: 600;">
-          <span style="font-size: 11px; color: #83746e; margin-top: 3px; display: block;">Senha inicial fornecida pela instituição: <code>senai102</code></span>
+          <input type="text" id="auth-reg-senha-padrao" class="auth-field-input font-mono" value="senai102" required readonly style="background: var(--bg-tertiary); cursor: default; color: var(--text-primary); font-weight: 600;">
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: block;">Senha inicial fornecida pela instituição: <code>senai102</code></span>
         </div>
 
         <!-- Campo 3: Nova senha (opcional) -->
         <div class="auth-field-group">
           <label class="auth-field-label" for="auth-reg-senha">Nova senha (opcional):</label>
           <input type="password" id="auth-reg-senha" class="auth-field-input" placeholder="Defina sua senha pessoal (mín. 3 caracteres)" minlength="3">
-          <span style="font-size: 11px; color: #83746e; margin-top: 3px; display: block;">Se preenchida, esta será sua nova senha de perfil definitiva de imediato.</span>
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: block;">Se preenchida, esta será sua nova senha de perfil definitiva de imediato.</span>
         </div>
 
         <div id="auth-register-error" style="display: none; padding: 8px 12px; background: #ffdad6; color: #ba1a1a; border-radius: 6px; font-size: 12px; margin-bottom: 14px;"></div>
@@ -2352,12 +2374,12 @@
   <div id="modal-auth-reset" class="auth-modal-backdrop" style="display: none;">
     <div class="auth-modal-card" role="dialog" aria-modal="true" style="max-width: 400px;">
       <div class="auth-modal-header">
-        <h3 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: #311607;">Redefinir Senha Institucional</h3>
-        <button type="button" onclick="fecharModalResetSenha()" style="background: transparent; border: none; font-size: 20px; cursor: pointer; color: #83746e;">&times;</button>
+        <h3 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700; color: var(--text-primary);">Redefinir Senha Institucional</h3>
+        <button type="button" onclick="fecharModalResetSenha()" style="background: transparent; border: none; font-size: 20px; cursor: pointer; color: var(--text-muted);">&times;</button>
       </div>
 
       <form class="auth-modal-body" onsubmit="executarSolicitarReset(event)">
-        <div style="font-size: 12px; color: #51443f; margin-bottom: 14px; line-height: 1.4;">
+        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; line-height: 1.4;">
           Informe seu NIF. A solicitação será enviada à Coordenação Pedagógica, que aprovará a redefinição gerando uma senha provisória padrão (<code>senai102</code>).
         </div>
 

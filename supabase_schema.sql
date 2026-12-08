@@ -266,7 +266,9 @@ VALUES
     ('381022', 'Profª. Helena Albuquerque', 'Docente Mensalista', 'SENAI Humberto Reis Costa'),
     ('294813', 'Prof. Carlos Júnior', 'Docente Horista', 'SENAI Humberto Reis Costa'),
     ('771034', 'Prof. Marcos Vinícius', 'Docente Mensalista', 'SENAI Humberto Reis Costa'),
-    ('992015', 'Profª. Carla Silveira', 'Docente Horista', 'SENAI Humberto Reis Costa')
+    ('992015', 'Profª. Carla Silveira', 'Docente Horista', 'SENAI Humberto Reis Costa'),
+    ('1102630', 'Bovo', 'Docente Mensalista', 'SENAI Humberto Reis Costa'),
+    ('1088966', 'Gui', 'Docente Horista', 'SENAI Humberto Reis Costa')
 ON CONFLICT (nif) DO NOTHING;
 
 -- 3. Inserir Solicitações de Redefinição Pendentes para visualização inicial da Coordenação

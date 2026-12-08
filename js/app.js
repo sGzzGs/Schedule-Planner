@@ -2411,18 +2411,18 @@ function renderInteractiveDaysGrid() {
       <div class="lesson-chip stitch-lesson-card ${borderClass}" data-index="${idx}" data-datekey="${aula.dataKey}" title="${tooltipText}">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
           <div style="display: flex; align-items: center; gap: 6px;">
-            <span style="font-size: 11px; font-weight: 800; color: #8C7769; background: #F5EFE6; padding: 1px 6px; border-radius: 6px;">${isInactive ? '✕' : aulaCounter}</span>
-            <span style="font-size: 12px; font-weight: 700; color: #3A1E11;">${aula.diaStr}/${String(aula.mesIdx + 1).padStart(2, "0")} (${aula.diaSemanaNome})</span>
+            <span style="font-size: 11px; font-weight: 800; color: var(--text-secondary); background: var(--bg-tertiary); padding: 1px 6px; border-radius: 6px;">${isInactive ? '✕' : aulaCounter}</span>
+            <span style="font-size: 12px; font-weight: 700; color: var(--text-primary);">${aula.diaStr}/${String(aula.mesIdx + 1).padStart(2, "0")} (${aula.diaSemanaNome})</span>
           </div>
           <div style="display: flex; align-items: center; gap: 4px;">
             <span class="stitch-badge-pill ${badgeClass}">${badgeText}</span>
             <button type="button" class="chip-menu-btn" title="Configurar este dia (ambiente, horas, divisão)" data-index="${idx}" data-datekey="${aula.dataKey}">⋮</button>
           </div>
         </div>
-        <div style="font-size: 12px; color: #8C7769; display: flex; flex-direction: column; gap: 4px;">
+        <div style="font-size: 12px; color: var(--text-secondary); display: flex; flex-direction: column; gap: 4px;">
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <span>Horário:</span>
-            <strong style="color: #4E2A18; font-weight: 600;">${horarioDisplay}</strong>
+            <strong style="color: var(--text-primary); font-weight: 600;">${horarioDisplay}</strong>
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <span>Ambiente:</span>
@@ -2430,7 +2430,7 @@ function renderInteractiveDaysGrid() {
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <span>C.H.:</span>
-            <strong style="color: #4E2A18; font-weight: 600;">${horasDiaStr} ${isDifferentHours ? '⚠️' : ''}</strong>
+            <strong style="color: var(--text-primary); font-weight: 600;">${horasDiaStr} ${isDifferentHours ? '⚠️' : ''}</strong>
           </div>
         </div>
       </div>
@@ -3039,12 +3039,23 @@ function applyPreset(presetKey) {
   updatePreview(false);
 }
 
-// 10. SISTEMA DE GERENCIAMENTO DE TEMAS (Solarized, Claro, Conforto Visual)
+// 10. SISTEMA DE GERENCIAMENTO DE TEMAS (Creme/Solarized, Branco/Claro, Dark/Conforto Visual)
 function applyTheme(theme) {
+  const aliases = { creme: "solarized", branco: "claro", dark: "conforto visual" };
+  const mapped = aliases[theme] || theme;
   const validThemes = ["solarized", "claro", "conforto visual"];
-  const selectedTheme = validThemes.includes(theme) ? theme : "solarized";
+  const selectedTheme = validThemes.includes(mapped) ? mapped : "solarized";
+  const isDark = selectedTheme === "conforto visual";
+
   document.documentElement.setAttribute("data-theme", selectedTheme);
-  document.body.setAttribute("data-theme", selectedTheme);
+  document.documentElement.classList.toggle("dark", isDark);
+  if (document.body) {
+    document.body.setAttribute("data-theme", selectedTheme);
+  }
+  const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+  if (metaColorScheme) {
+    metaColorScheme.setAttribute("content", isDark ? "dark" : "light");
+  }
 }
 
 function initThemeSystem() {
@@ -3054,13 +3065,24 @@ function initThemeSystem() {
   applyTheme(savedTheme);
 
   if (themeSelector) {
-    themeSelector.value = savedTheme;
+    themeSelector.value = document.documentElement.getAttribute("data-theme") || "solarized";
     themeSelector.addEventListener("change", (e) => {
       const newTheme = e.target.value;
       applyTheme(newTheme);
-      localStorage.setItem("theme", newTheme);
+      try {
+        localStorage.setItem("theme", newTheme);
+      } catch (err) {}
     });
   }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === "theme" && e.newValue) {
+      applyTheme(e.newValue);
+      if (themeSelector) {
+        themeSelector.value = document.documentElement.getAttribute("data-theme") || "solarized";
+      }
+    }
+  });
 }
 
 // Aplicação imediata do tema para evitar FOUC

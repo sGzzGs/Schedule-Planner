@@ -10,52 +10,268 @@
 :root,
 :root[data-theme="solarized"],
 body[data-theme="solarized"] {
-  --bg-primary: #fdf6e3;
-  --bg-surface: #eee8d5;
-  --border-color: #e0d6c1;
-  --text-primary: #073642;
-  --text-secondary: #586e75;
+  color-scheme: light;
+  --bg-primary: #FAF6F0;
+  --bg-secondary: #f4ede0;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FDFBF7;
+  --border-color: #EAE3D2;
+  --border-strong: #DFD7BF;
+  --text-primary: #4E2A18;
+  --text-secondary: #8C7769;
+  --text-muted: #83746e;
   --accent-btn: #b58900;
   --accent-active: #268bd2;
+  --scrollbar-track: #FAF6F0;
+  --scrollbar-thumb: #D8CEBC;
+  --scrollbar-thumb-hover: #BAAC96;
+  --balloon-bg: #FFFFFF;
+  --balloon-border: #111111;
+  --balloon-text: #111111;
+  --tooltip-bg: #0f172a;
+  --tooltip-text: #f8fafc;
+
+  --stitch-cream: #FAF6F0;
+  --stitch-cream-soft: #FDFBF7;
+  --stitch-cream-card: #FFFFFF;
+  --stitch-border: #EAE3D2;
+  --stitch-border-dark: #DFD7BF;
+  --stitch-text-primary: #4E2A18;
+  --stitch-text-secondary: #8C7769;
+  --stitch-primary-dark: #3A1E11;
+  --stitch-accent-red: #D93829;
+  --stitch-accent-red-dark: #C12719;
+  --stitch-accent-teal: #2A9D8F;
+  --stitch-accent-green: #34A853;
+  --stitch-accent-green-bg: #E8F5E9;
+  --stitch-accent-blue: #2D81DB;
+  --stitch-accent-blue-bg: #EAF3FC;
+  --stitch-tag-pill: #F5EFE6;
+  --stitch-active-pill: #3A1E11;
+  --stitch-dot-grid: #DFD7BF;
+  --stitch-shadow-card: 0 2px 8px -2px rgba(78, 42, 24, 0.05), 0 1px 3px -1px rgba(78, 42, 24, 0.04);
+  --stitch-shadow-card-hover: 0 8px 20px -4px rgba(78, 42, 24, 0.08), 0 3px 6px -2px rgba(78, 42, 24, 0.05);
+  --stitch-shadow-subtle: 0 1px 2px 0 rgba(78, 42, 24, 0.04);
+
+  --tw-primary: #311607;
+  --tw-primary-container: #4a2a1a;
+  --tw-on-primary: #ffffff;
+  --tw-secondary: #6b5b50;
+  --tw-secondary-container: #f5ded0;
+  --tw-surface: #fff9ec;
+  --tw-surface-container: #f4ede0;
+  --tw-surface-container-low: #f9f3e6;
+  --tw-surface-container-high: #eee8db;
+  --tw-surface-container-highest: #e8e2d5;
+  --tw-surface-container-lowest: #ffffff;
+  --tw-on-surface: #1e1c14;
+  --tw-on-surface-variant: #51443f;
+  --tw-outline: #83746e;
+  --tw-outline-variant: #d5c3bc;
+  --tw-error: #ba1a1a;
+  --tw-error-container: #ffdad6;
+  --tw-timber-50: #FAF8F3;
+  --tw-timber-100: #F5EFEB;
+  --tw-timber-200: #E8E2D5;
+  --tw-timber-300: #D5C9B8;
+  --tw-timber-400: #C5BCAC;
+  --tw-timber-500: #8D7B6F;
+  --tw-timber-600: #6B584D;
+  --tw-timber-700: #553725;
+  --tw-timber-800: #4A2A1A;
+  --tw-timber-900: #321B0F;
+  --tw-amber-50: #FFFBEB;
+  --tw-amber-100: #FEF3C7;
+  --tw-amber-200: #FDE68A;
+  --tw-amber-800: #92400E;
+  --tw-purple-soft: #F5F3FF;
+  --tw-purple-border: #DDD6FE;
+  --tw-purple-text: #6D28D9;
 
   --senai-red: #e30613;
   --senai-green: #008000;
   --senai-blue: #0070C0;
+  accent-color: var(--accent-active);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 :root[data-theme="claro"],
 body[data-theme="claro"] {
-  --bg-primary: #ffffff;
-  --bg-surface: #f8f9fa;
-  --border-color: #e9ecef;
-  --text-primary: #212529;
-  --text-secondary: #6c757d;
-  --accent-btn: #0056b3;
-  --accent-active: #0d6efd;
+  color-scheme: light;
+  --bg-primary: #F8FAFC;
+  --bg-secondary: #F1F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --border-color: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --accent-btn: #0056B3;
+  --accent-active: #0D6EFD;
+  --scrollbar-track: #F1F5F9;
+  --scrollbar-thumb: #CBD5E1;
+  --scrollbar-thumb-hover: #94A3B8;
+  --balloon-bg: #FFFFFF;
+  --balloon-border: #0F172A;
+  --balloon-text: #0F172A;
+  --tooltip-bg: #0F172A;
+  --tooltip-text: #F8FAFC;
+
+  --stitch-cream: #F8FAFC;
+  --stitch-cream-soft: #F1F5F9;
+  --stitch-cream-card: #FFFFFF;
+  --stitch-border: #E2E8F0;
+  --stitch-border-dark: #CBD5E1;
+  --stitch-text-primary: #0F172A;
+  --stitch-text-secondary: #475569;
+  --stitch-primary-dark: #0F172A;
+  --stitch-accent-red: #D93829;
+  --stitch-accent-red-dark: #C12719;
+  --stitch-accent-teal: #0F766E;
+  --stitch-accent-green: #15803D;
+  --stitch-accent-green-bg: #DCFCE7;
+  --stitch-accent-blue: #1D4ED8;
+  --stitch-accent-blue-bg: #EFF6FF;
+  --stitch-tag-pill: #F1F5F9;
+  --stitch-active-pill: #0F172A;
+  --stitch-dot-grid: #CBD5E1;
+  --stitch-shadow-card: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+  --stitch-shadow-card-hover: 0 8px 20px -4px rgba(15, 23, 42, 0.10), 0 3px 6px -2px rgba(15, 23, 42, 0.05);
+  --stitch-shadow-subtle: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+
+  --tw-primary: #0F172A;
+  --tw-primary-container: #1E293B;
+  --tw-on-primary: #FFFFFF;
+  --tw-secondary: #475569;
+  --tw-secondary-container: #E2E8F0;
+  --tw-surface: #FFFFFF;
+  --tw-surface-container: #F1F5F9;
+  --tw-surface-container-low: #F8FAFC;
+  --tw-surface-container-high: #E2E8F0;
+  --tw-surface-container-highest: #CBD5E1;
+  --tw-surface-container-lowest: #FFFFFF;
+  --tw-on-surface: #0F172A;
+  --tw-on-surface-variant: #475569;
+  --tw-outline: #64748B;
+  --tw-outline-variant: #CBD5E1;
+  --tw-error: #DC2626;
+  --tw-error-container: #FEE2E2;
+  --tw-timber-50: #F8FAFC;
+  --tw-timber-100: #F1F5F9;
+  --tw-timber-200: #E2E8F0;
+  --tw-timber-300: #CBD5E1;
+  --tw-timber-400: #94A3B8;
+  --tw-timber-500: #64748B;
+  --tw-timber-600: #475569;
+  --tw-timber-700: #334155;
+  --tw-timber-800: #1E293B;
+  --tw-timber-900: #0F172A;
+  --tw-amber-50: #FFFBEB;
+  --tw-amber-100: #FEF3C7;
+  --tw-amber-200: #FDE68A;
+  --tw-amber-800: #92400E;
+  --tw-purple-soft: #F5F3FF;
+  --tw-purple-border: #DDD6FE;
+  --tw-purple-text: #6D28D9;
 
   --senai-red: #e30613;
   --senai-green: #008000;
   --senai-blue: #0070C0;
+  accent-color: var(--accent-active);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 :root[data-theme="conforto visual"],
 body[data-theme="conforto visual"] {
-  --bg-primary: #121417;
-  --bg-surface: #1a1d24;
-  --border-color: #2b303c;
-  --text-primary: #e2e8f0;
-  --text-secondary: #94a3b8;
-  --accent-btn: #3b82f6;
-  --accent-active: #60a5fa;
+  color-scheme: dark;
+  --bg-primary: #12151A;
+  --bg-secondary: #161A21;
+  --bg-surface: #1A1E26;
+  --bg-elevated: #222731;
+  --border-color: #2E3543;
+  --border-strong: #3E4758;
+  --text-primary: #E2E8F0;
+  --text-secondary: #94A3B8;
+  --text-muted: #94A3B8;
+  --accent-btn: #3B82F6;
+  --accent-active: #60A5FA;
+  --scrollbar-track: #161A21;
+  --scrollbar-thumb: #3B4454;
+  --scrollbar-thumb-hover: #4E5A70;
+  --balloon-bg: #222731;
+  --balloon-border: #64748B;
+  --balloon-text: #E2E8F0;
+  --tooltip-bg: #222731;
+  --tooltip-text: #E2E8F0;
+
+  --stitch-cream: #12151A;
+  --stitch-cream-soft: #161A21;
+  --stitch-cream-card: #1A1E26;
+  --stitch-border: #2E3543;
+  --stitch-border-dark: #3E4758;
+  --stitch-text-primary: #E2E8F0;
+  --stitch-text-secondary: #94A3B8;
+  --stitch-primary-dark: #F1F5F9;
+  --stitch-accent-red: #F87171;
+  --stitch-accent-red-dark: #EF4444;
+  --stitch-accent-teal: #2DD4BF;
+  --stitch-accent-green: #34D399;
+  --stitch-accent-green-bg: rgba(16, 185, 129, 0.16);
+  --stitch-accent-blue: #60A5FA;
+  --stitch-accent-blue-bg: rgba(59, 130, 246, 0.16);
+  --stitch-tag-pill: #232833;
+  --stitch-active-pill: #3B82F6;
+  --stitch-dot-grid: #2A303D;
+  --stitch-shadow-card: 0 2px 10px -2px rgba(0, 0, 0, 0.45), 0 1px 3px -1px rgba(0, 0, 0, 0.35);
+  --stitch-shadow-card-hover: 0 10px 24px -4px rgba(0, 0, 0, 0.55), 0 3px 8px -2px rgba(0, 0, 0, 0.40);
+  --stitch-shadow-subtle: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
+
+  --tw-primary: #E2E8F0;
+  --tw-primary-container: #2563EB;
+  --tw-on-primary: #FFFFFF;
+  --tw-secondary: #94A3B8;
+  --tw-secondary-container: #232833;
+  --tw-surface: #1A1E26;
+  --tw-surface-container: #222731;
+  --tw-surface-container-low: #161A21;
+  --tw-surface-container-high: #282E3A;
+  --tw-surface-container-highest: #323948;
+  --tw-surface-container-lowest: #1A1E26;
+  --tw-on-surface: #E2E8F0;
+  --tw-on-surface-variant: #CBD5E1;
+  --tw-outline: #64748B;
+  --tw-outline-variant: #323948;
+  --tw-error: #F87171;
+  --tw-error-container: rgba(239, 68, 68, 0.18);
+  --tw-timber-50: #161A21;
+  --tw-timber-100: #1F242E;
+  --tw-timber-200: #2E3543;
+  --tw-timber-300: #3E4758;
+  --tw-timber-400: #64748B;
+  --tw-timber-500: #94A3B8;
+  --tw-timber-600: #CBD5E1;
+  --tw-timber-700: #E2E8F0;
+  --tw-timber-800: #F1F5F9;
+  --tw-timber-900: #F8FAFC;
+  --tw-amber-50: rgba(245, 158, 11, 0.14);
+  --tw-amber-100: rgba(245, 158, 11, 0.22);
+  --tw-amber-200: rgba(245, 158, 11, 0.35);
+  --tw-amber-800: #FCD34D;
+  --tw-purple-soft: rgba(124, 58, 237, 0.18);
+  --tw-purple-border: rgba(167, 139, 250, 0.35);
+  --tw-purple-text: #C4B5FD;
 
   --senai-red: #e30613;
   --senai-green: #008000;
   --senai-blue: #0070C0;
+  accent-color: var(--accent-active);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-/* Efeito de Brilho Reduzido no PDF (Tema Conforto Visual) */
+/* Efeito de Brilho Reduzido no Preview A4 (Tema Conforto Visual - apenas em tela) */
 [data-theme="conforto visual"] .page-a4 {
-  filter: brightness(0.7) contrast(0.95);
+  filter: brightness(0.82) contrast(0.95);
   transition: filter 0.3s ease;
 }
 
@@ -1617,8 +1833,8 @@ select.input-control {
   bottom: calc(100% + 8px);
   left: 0;
   transform: translateY(4px);
-  background: #0f172a;
-  color: #f8fafc;
+  background: var(--tooltip-bg, #0f172a);
+  color: var(--tooltip-text, #f8fafc);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.35;
@@ -1642,7 +1858,7 @@ select.input-control {
   left: 20px;
   border-width: 6px 6px 0 6px;
   border-style: solid;
-  border-color: #0f172a transparent transparent transparent;
+  border-color: var(--tooltip-bg, #0f172a) transparent transparent transparent;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1816,4 +2032,631 @@ select.input-control {
   .page-a4.hidden-preview-page {
     display: none !important;
   }
+}
+
+
+/* ==========================================================================
+   CAMADA UNIFICADA DE OVERRIDES PARA TEMAS BRANCO ("claro") E DARK ("conforto visual")
+   Preserva 100% do tema Creme ("solarized") sem alterar regras legadas.
+   ========================================================================== */
+
+:root[data-theme="claro"] .app-tab-bar,
+:root[data-theme="conforto visual"] .app-tab-bar {
+  background-color: var(--stitch-cream-soft) !important;
+  border-color: var(--stitch-border) !important;
+}
+
+:root[data-theme="claro"] .app-tab,
+:root[data-theme="conforto visual"] .app-tab {
+  color: var(--stitch-text-secondary) !important;
+}
+
+:root[data-theme="claro"] .app-tab:hover,
+:root[data-theme="conforto visual"] .app-tab:hover {
+  color: var(--stitch-text-primary) !important;
+  background-color: var(--bg-elevated) !important;
+}
+
+:root[data-theme="claro"] .app-tab.active,
+:root[data-theme="conforto visual"] .app-tab.active {
+  background-color: var(--stitch-active-pill) !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="claro"] .stitch-models-select,
+:root[data-theme="conforto visual"] .stitch-models-select,
+:root[data-theme="claro"] .stitch-input,
+:root[data-theme="conforto visual"] .stitch-input,
+:root[data-theme="claro"] .stitch-select,
+:root[data-theme="conforto visual"] .stitch-select,
+:root[data-theme="claro"] .stitch-select-range,
+:root[data-theme="conforto visual"] .stitch-select-range,
+:root[data-theme="claro"] .stitch-icon-select,
+:root[data-theme="conforto visual"] .stitch-icon-select {
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+:root[data-theme="claro"] .stitch-card-panel,
+:root[data-theme="conforto visual"] .stitch-card-panel,
+:root[data-theme="claro"] .stitch-metric-card,
+:root[data-theme="conforto visual"] .stitch-metric-card,
+:root[data-theme="claro"] .stitch-env-card,
+:root[data-theme="conforto visual"] .stitch-env-card,
+:root[data-theme="claro"] .stitch-canvas-card,
+:root[data-theme="conforto visual"] .stitch-canvas-card,
+:root[data-theme="claro"] .stitch-diary-card,
+:root[data-theme="conforto visual"] .stitch-diary-card,
+:root[data-theme="claro"] .stitch-class-card,
+:root[data-theme="conforto visual"] .stitch-class-card {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--stitch-shadow-card) !important;
+}
+
+:root[data-theme="claro"] .canvas-dot-grid,
+:root[data-theme="conforto visual"] .canvas-dot-grid {
+  background-color: var(--bg-primary) !important;
+  background-image: radial-gradient(var(--stitch-dot-grid) 1.25px, transparent 1.25px) !important;
+}
+
+:root[data-theme="claro"] .stitch-student-dropdown-btn,
+:root[data-theme="conforto visual"] .stitch-student-dropdown-btn,
+:root[data-theme="claro"] .stitch-student-profile-name,
+:root[data-theme="conforto visual"] .stitch-student-profile-name {
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="claro"] .stitch-student-arrow,
+:root[data-theme="conforto visual"] .stitch-student-arrow {
+  color: var(--text-secondary) !important;
+}
+
+:root[data-theme="claro"] .stitch-tag-faltas,
+:root[data-theme="conforto visual"] .stitch-tag-faltas {
+  background: var(--stitch-tag-pill) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="conforto visual"] .comp-stitch-modal-card,
+:root[data-theme="claro"] .comp-stitch-modal-card {
+  background: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="conforto visual"] .comp-stitch-modal-header,
+:root[data-theme="claro"] .comp-stitch-modal-header,
+:root[data-theme="conforto visual"] .comp-stitch-modal-footer,
+:root[data-theme="claro"] .comp-stitch-modal-footer {
+  background: var(--bg-elevated) !important;
+  border-color: var(--border-color) !important;
+}
+
+:root[data-theme="conforto visual"] .comp-stitch-modal-title,
+:root[data-theme="claro"] .comp-stitch-modal-title,
+:root[data-theme="conforto visual"] .comp-stitch-section-title,
+:root[data-theme="claro"] .comp-stitch-section-title,
+:root[data-theme="conforto visual"] .comp-stitch-pill-title,
+:root[data-theme="claro"] .comp-stitch-pill-title {
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="conforto visual"] .comp-stitch-modal-subtitle,
+:root[data-theme="claro"] .comp-stitch-modal-subtitle,
+:root[data-theme="conforto visual"] .comp-stitch-modal-close,
+:root[data-theme="claro"] .comp-stitch-modal-close {
+  color: var(--text-secondary) !important;
+}
+
+:root[data-theme="conforto visual"] .comp-stitch-pill,
+:root[data-theme="claro"] .comp-stitch-pill,
+:root[data-theme="conforto visual"] .comp-stitch-stepper-input,
+:root[data-theme="claro"] .comp-stitch-stepper-input,
+:root[data-theme="conforto visual"] .comp-stitch-text-input,
+:root[data-theme="claro"] .comp-stitch-text-input {
+  background: var(--bg-primary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="conforto visual"] .comp-stitch-ch-badge,
+:root[data-theme="claro"] .comp-stitch-ch-badge,
+:root[data-theme="conforto visual"] .comp-stitch-stepper-btn,
+:root[data-theme="claro"] .comp-stitch-stepper-btn {
+  background: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="conforto visual"] .comp-stitch-btn-cancel,
+:root[data-theme="claro"] .comp-stitch-btn-cancel {
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Overrides para classes Tailwind hardcoded nos modais, calendário e coordenação */
+html.dark .bg-white,
+html.dark .bg-\[\#fff9ec\],
+html.dark .bg-\[\#FFFDF9\],
+html.dark .bg-\[\#FAF6EC\],
+html.dark .bg-\[\#faf8f3\],
+html.dark .bg-\[\#FAF8F3\],
+html.dark .bg-\[\#F7F2E6\],
+html.dark .bg-\[\#FCFBF8\],
+html.dark .bg-\[\#FCFBF9\] {
+  background-color: var(--bg-surface) !important;
+}
+
+html.dark .bg-\[\#F4EDE0\],
+html.dark .bg-\[\#efe9dc\],
+html.dark .bg-\[\#EAE2CE\],
+html.dark .bg-\[\#EDE1C8\],
+html.dark .bg-\[\#FAF6EE\],
+html.dark .bg-\[\#FAF7F2\],
+html.dark .bg-\[\#FAF8F2\],
+html.dark .bg-\[\#FCFAF5\] {
+  background-color: var(--bg-secondary) !important;
+}
+
+html.dark .text-\[\#4a2a1a\],
+html.dark .text-\[\#4A2A1A\],
+html.dark .text-\[\#311607\],
+html.dark .text-\[\#1E2E38\],
+html.dark .text-\[\#3D3023\],
+html.dark .text-\[\#554332\],
+html.dark .text-\[\#233544\],
+html.dark .text-slate-700,
+html.dark .text-slate-800 {
+  color: var(--text-primary) !important;
+}
+
+html.dark .text-\[\#8d7b6f\],
+html.dark .text-\[\#8D7B6F\],
+html.dark .text-\[\#556977\],
+html.dark .text-\[\#716353\],
+html.dark .text-\[\#756653\],
+html.dark .text-slate-600 {
+  color: var(--text-secondary) !important;
+}
+
+html.dark .border-\[\#e8e2d5\],
+html.dark .border-\[\#E8E2D5\],
+html.dark .border-\[\#DDD3BF\],
+html.dark .border-\[\#DECDB2\],
+html.dark .border-\[\#D9CDB8\],
+html.dark .border-\[\#F0ECE3\] {
+  border-color: var(--border-color) !important;
+}
+
+html.dark .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.18) !important; color: #34D399 !important; }
+html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, 0.18) !important; color: #FBBF24 !important; }
+html.dark .bg-red-100 { background-color: rgba(239, 68, 68, 0.18) !important; color: #F87171 !important; }
+html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14) !important; }
+html.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.14) !important; }
+html.dark .bg-purple-50 { background-color: rgba(124, 58, 237, 0.18) !important; color: #C4B5FD !important; }
+
+:root[data-theme="claro"] .bg-\[\#fff9ec\],
+:root[data-theme="claro"] .bg-\[\#FFFDF9\],
+:root[data-theme="claro"] .bg-\[\#FAF6EC\],
+:root[data-theme="claro"] .bg-\[\#faf8f3\],
+:root[data-theme="claro"] .bg-\[\#FAF8F3\],
+:root[data-theme="claro"] .bg-\[\#F7F2E6\],
+:root[data-theme="claro"] .bg-\[\#FAF6EE\] {
+  background-color: var(--bg-surface) !important;
+}
+
+:root[data-theme="claro"] .bg-\[\#F4EDE0\],
+:root[data-theme="claro"] .bg-\[\#efe9dc\],
+:root[data-theme="claro"] .bg-\[\#EAE2CE\],
+:root[data-theme="claro"] .bg-\[\#FAF7F2\] {
+  background-color: var(--bg-secondary) !important;
+}
+
+:root[data-theme="claro"] .text-\[\#4a2a1a\],
+:root[data-theme="claro"] .text-\[\#4A2A1A\],
+:root[data-theme="claro"] .text-\[\#311607\] {
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme="claro"] .text-\[\#8d7b6f\],
+:root[data-theme="claro"] .text-\[\#8D7B6F\] {
+  color: var(--text-secondary) !important;
+}
+
+:root[data-theme="claro"] .border-\[\#e8e2d5\],
+:root[data-theme="claro"] .border-\[\#E8E2D5\],
+:root[data-theme="claro"] .border-\[\#DDD3BF\] {
+  border-color: var(--border-color) !important;
+}
+
+
+/* ==========================================================================
+   FIXES DE ESPECIFICIDADE: DARK (conforto visual) & BRANCO (claro)
+   ========================================================================== */
+html.dark #tab-cronograma,
+html.dark #tab-cronograma #preview-container,
+[data-theme="claro"] #tab-cronograma,
+[data-theme="claro"] #tab-cronograma #preview-container {
+  background: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark #tab-cronograma .stitch-panel-title,
+html.dark #tab-cronograma .stitch-metric-value,
+html.dark #tab-cronograma .stitch-env-input {
+  color: var(--text-primary) !important;
+}
+
+html.dark #tab-cronograma .stitch-field-label,
+html.dark #tab-cronograma .stitch-field-label-sm,
+html.dark #tab-cronograma .stitch-metric-label {
+  color: var(--text-secondary) !important;
+}
+
+html.dark #tab-cronograma .stitch-total-pill,
+html.dark #tab-cronograma .stitch-day-btn:not(.active),
+html.dark #tab-cronograma .stitch-env-input-box,
+html.dark #tab-cronograma .stitch-btn-icon-clear,
+html.dark #tab-cronograma .stitch-btn-env-preset,
+html.dark #tab-cronograma .stitch-btn-icon-calc {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-compensacao,
+html.dark #tab-compensacao .comp-main,
+[data-theme="claro"] #tab-compensacao,
+[data-theme="claro"] #tab-compensacao .comp-main {
+  background: var(--bg-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark #tab-compensacao .comp-banner,
+html.dark #tab-compensacao .comp-subnav,
+html.dark #tab-compensacao .comp-card,
+html.dark #tab-compensacao .comp-pill {
+  background: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-compensacao .comp-banner-pill,
+html.dark #tab-compensacao .comp-subnav-tab:not(.active),
+html.dark #tab-compensacao .comp-search-input {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-calendario .text-\[\#4A2A1A\],
+html.dark #tab-calendario .cal-day-num {
+  color: var(--text-primary) !important;
+}
+
+html.dark #tab-calendario .bg-white,
+html.dark #tab-calendario .bg-\[\#FAF6EE\],
+html.dark #tab-calendario .bg-\[\#FAF8F3\] {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+}
+
+
+/* ==========================================================================
+   FIXES ADICIONAIS: COMPENSAÇÃO (DARK) E CRONOGRAMA/COMPENSAÇÃO (BRANCO)
+   ========================================================================== */
+html.dark #tab-compensacao .comp-context-banner,
+html.dark #tab-compensacao .comp-diary-card,
+html.dark #tab-compensacao .comp-diary-header,
+html.dark #tab-compensacao .comp-diary-toolbar,
+html.dark #tab-compensacao .comp-table-wrapper,
+html.dark #tab-compensacao .comp-student-banner,
+html.dark #tab-compensacao .comp-calendar-wrapper {
+  background: var(--bg-secondary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-compensacao .comp-context-pill,
+html.dark #tab-compensacao .comp-diary-nav-tab:not(.active),
+html.dark #tab-compensacao .comp-view-toggle,
+html.dark #tab-compensacao .comp-view-btn:not(.active),
+html.dark #tab-compensacao .comp-date-nav,
+html.dark #tab-compensacao .comp-date-btn,
+html.dark #tab-compensacao .comp-aluno-textarea,
+html.dark #tab-compensacao .comp-icon-legend-select,
+html.dark #tab-compensacao .comp-action-btn,
+html.dark #tab-compensacao select,
+html.dark #tab-compensacao input {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-compensacao table,
+html.dark #tab-compensacao thead,
+html.dark #tab-compensacao tbody,
+html.dark #tab-compensacao tr,
+html.dark #tab-compensacao th,
+html.dark #tab-compensacao td {
+  background: var(--bg-secondary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-compensacao thead th {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-secondary) !important;
+}
+
+/* Tema Branco (claro): remover tons creme residuais */
+[data-theme="claro"] #tab-cronograma .stitch-sidebar,
+[data-theme="claro"] #tab-cronograma .app-sidebar {
+  background: #F8FAFC !important;
+  border-color: #E2E8F0 !important;
+}
+
+[data-theme="claro"] #tab-cronograma .stitch-icon-box {
+  background: #F1F5F9 !important;
+  color: #334155 !important;
+}
+
+[data-theme="claro"] #tab-cronograma .stitch-total-pill,
+[data-theme="claro"] #tab-cronograma .stitch-btn-icon-clear,
+[data-theme="claro"] #tab-cronograma .stitch-btn-dashed {
+  background: #F1F5F9 !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+[data-theme="claro"] #tab-compensacao .comp-context-banner,
+[data-theme="claro"] #tab-compensacao .comp-diary-card,
+[data-theme="claro"] #tab-compensacao .comp-diary-header,
+[data-theme="claro"] #tab-compensacao .comp-diary-toolbar,
+[data-theme="claro"] #tab-compensacao .comp-table-wrapper,
+[data-theme="claro"] #tab-compensacao table,
+[data-theme="claro"] #tab-compensacao th,
+[data-theme="claro"] #tab-compensacao td {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #E2E8F0 !important;
+}
+
+[data-theme="claro"] #tab-compensacao .comp-context-pill,
+[data-theme="claro"] #tab-compensacao .comp-diary-nav-tab:not(.active),
+[data-theme="claro"] #tab-compensacao .comp-view-toggle,
+[data-theme="claro"] #tab-compensacao .comp-date-nav,
+[data-theme="claro"] #tab-compensacao .comp-action-btn,
+[data-theme="claro"] #tab-compensacao thead th {
+  background: #F8FAFC !important;
+  background-color: #F8FAFC !important;
+  color: #334155 !important;
+  border-color: #E2E8F0 !important;
+}
+
+
+/* ==========================================================================
+   FIXES EXATOS: STITCH COMPENSAÇÃO (DARK E BRANCO)
+   ========================================================================== */
+html.dark #tab-compensacao .stitch-context-banner,
+html.dark #tab-compensacao .stitch-attendance-toolbar,
+html.dark #tab-compensacao .stitch-diary-card,
+html.dark #tab-compensacao .stitch-date-filter-section,
+html.dark #tab-compensacao .stitch-attendance-datagrid,
+html.dark #tab-compensacao .stitch-student-profile-bar {
+  background: var(--bg-secondary) !important;
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-compensacao .stitch-badge-turma,
+html.dark #tab-compensacao .stitch-badge-ano,
+html.dark #tab-compensacao .stitch-badge-hoje,
+html.dark #tab-compensacao .stitch-pill-btn:not(.is-active),
+html.dark #tab-compensacao .stitch-pill-control,
+html.dark #tab-compensacao .stitch-pill-arrow-btn,
+html.dark #tab-compensacao .stitch-select-range,
+html.dark #tab-compensacao .stitch-icon-select,
+html.dark #tab-compensacao .stitch-view-toggle-group,
+html.dark #tab-compensacao .stitch-view-toggle-btn:not(.is-active),
+html.dark #tab-compensacao .stitch-search-input,
+html.dark #tab-compensacao .stitch-action-btn,
+html.dark #tab-compensacao .stitch-student-dropdown-btn {
+  background: var(--bg-tertiary) !important;
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-compensacao .stitch-pill-btn.is-active,
+html.dark #tab-compensacao .stitch-view-toggle-btn.is-active {
+  background: var(--accent-btn) !important;
+  background-color: var(--accent-btn) !important;
+  color: #ffffff !important;
+  border-color: var(--accent-btn) !important;
+}
+
+html.dark #tab-compensacao .stitch-pill-icon-circle {
+  background: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark #tab-compensacao .stitch-banner-meta,
+html.dark #tab-compensacao .stitch-banner-dot,
+html.dark #tab-compensacao .stitch-pill-date-display,
+html.dark #tab-compensacao .stitch-pill-month-text,
+html.dark #tab-compensacao .stitch-student-name,
+html.dark #tab-compensacao .stitch-student-profile-name {
+  color: var(--text-primary) !important;
+}
+
+html.dark #tab-compensacao .stitch-date-sub,
+html.dark #tab-compensacao .stitch-icon-label,
+html.dark #tab-compensacao .stitch-select-arrow,
+html.dark #tab-compensacao .stitch-search-icon {
+  color: var(--text-secondary) !important;
+}
+
+html.dark #tab-compensacao .stitch-cell-btn.is-present {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #34d399 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.dark #tab-compensacao .stitch-cell-btn.is-absent {
+  background: rgba(244, 63, 94, 0.16) !important;
+  color: #fb7185 !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+
+html.dark #tab-compensacao .stitch-cell-btn.is-partial {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fbbf24 !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+
+html.dark #tab-compensacao .stitch-cell-btn.is-evadido {
+  background: var(--bg-tertiary) !important;
+  color: var(--text-muted) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Tema Branco (claro) para Stitch Compensação */
+[data-theme="claro"] #tab-compensacao .stitch-context-banner,
+[data-theme="claro"] #tab-compensacao .stitch-attendance-toolbar,
+[data-theme="claro"] #tab-compensacao .stitch-diary-card,
+[data-theme="claro"] #tab-compensacao .stitch-date-filter-section,
+[data-theme="claro"] #tab-compensacao .stitch-attendance-datagrid {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #E2E8F0 !important;
+}
+
+[data-theme="claro"] #tab-compensacao .stitch-badge-turma,
+[data-theme="claro"] #tab-compensacao .stitch-badge-ano,
+[data-theme="claro"] #tab-compensacao .stitch-badge-hoje,
+[data-theme="claro"] #tab-compensacao .stitch-pill-btn:not(.is-active),
+[data-theme="claro"] #tab-compensacao .stitch-pill-control,
+[data-theme="claro"] #tab-compensacao .stitch-pill-arrow-btn,
+[data-theme="claro"] #tab-compensacao .stitch-select-range,
+[data-theme="claro"] #tab-compensacao .stitch-icon-select,
+[data-theme="claro"] #tab-compensacao .stitch-view-toggle-group,
+[data-theme="claro"] #tab-compensacao .stitch-action-btn {
+  background: #F8FAFC !important;
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+
+/* ==========================================================================
+   FIXES: CARDS DE ENCONTROS INDIVIDUAIS (.stitch-lesson-card)
+   ========================================================================== */
+html.dark #tab-cronograma .stitch-tag-badge {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-secondary) !important;
+  border-color: var(--border-color) !important;
+}
+
+html.dark #tab-cronograma .stitch-lesson-card {
+  background-color: var(--bg-secondary) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+html.dark #tab-cronograma .stitch-lesson-card.is-inactive {
+  background-color: var(--bg-tertiary) !important;
+}
+
+html.dark #tab-cronograma .chip-menu-btn {
+  color: var(--text-secondary) !important;
+}
+
+html.dark #tab-cronograma .stitch-badge-teoria {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+}
+
+html.dark #tab-cronograma .stitch-badge-pratica {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+  color: #60a5fa !important;
+}
+
+html.dark #tab-cronograma .stitch-badge-misto {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+  color: #a78bfa !important;
+}
+
+html.dark #tab-cronograma .stitch-badge-inactive {
+  background-color: var(--bg-tertiary) !important;
+  color: var(--text-muted) !important;
+}
+
+[data-theme="claro"] #tab-cronograma .stitch-tag-badge {
+  background-color: #F1F5F9 !important;
+  color: #475569 !important;
+  border-color: #E2E8F0 !important;
+}
+
+[data-theme="claro"] #tab-cronograma .stitch-lesson-card {
+  background-color: #FFFFFF !important;
+  border-color: #E2E8F0 !important;
+}
+
+
+/* ==========================================================================
+   MODAL PRIMEIRO ACESSO: BANNER E BADGE TEMÁTICOS
+   ========================================================================== */
+.auth-info-banner {
+  padding: 8px 12px;
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  color: #92400e;
+  font-size: 11.5px;
+  margin-bottom: 14px;
+}
+
+.auth-badge-institucional {
+  font-size: 10.5px;
+  color: #92400e;
+  background: #fef3c7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+[data-theme="claro"] .auth-info-banner {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+[data-theme="claro"] .auth-badge-institucional {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+html.dark .auth-info-banner {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+html.dark .auth-badge-institucional {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.32);
 }

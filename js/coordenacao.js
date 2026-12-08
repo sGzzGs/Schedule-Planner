@@ -639,6 +639,9 @@
               <span class="px-2.5 py-0.5 rounded-full ${n.utilizado ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'} font-semibold text-[11px]">
                 ${n.utilizado ? 'Ativado' : 'Disponível'}
               </span>
+              <button type="button" class="p-1 rounded-md text-secondary hover:text-primary hover:bg-surface-container-high transition-colors" title="Editar Docente" onclick="openEditTeacherModal('${n.nif}')">
+                <span class="material-symbols-outlined text-[18px]">edit</span>
+              </button>
               <button type="button" class="p-1 rounded-md text-secondary hover:text-red-600 hover:bg-red-50 transition-colors" title="Excluir NIF" onclick="coordRemoverNif('${n.nif}')">
                 <span class="material-symbols-outlined text-[18px]">delete</span>
               </button>
@@ -755,14 +758,23 @@
 
   async function coordRemoverNif(nif) {
     if (!nif) return;
-    if (!confirm(`Deseja realmente remover o NIF ${nif} da lista de autorizados?`)) return;
+    const nifLimpo = String(nif).trim();
+
+    if (!confirm(`1ª Confirmação (1/3): Deseja realmente iniciar a exclusão do NIF ${nifLimpo}?`)) return;
+    if (!confirm(`2ª Confirmação (2/3): Esta ação removerá permanentemente o acesso do docente vinculado ao NIF ${nifLimpo}. Deseja continuar?`)) return;
+
+    const confirmacaoDigitada = prompt(`3ª Confirmação (3/3): Para confirmar a exclusão definitiva, digite o NIF "${nifLimpo}" abaixo:`);
+    if (confirmacaoDigitada === null || String(confirmacaoDigitada).trim().toLowerCase() !== nifLimpo.toLowerCase()) {
+      coordMostrarToast('Exclusão cancelada. O NIF não foi alterado.');
+      return;
+    }
 
     // Remover do localStorage
     try {
       const raw = localStorage.getItem('senai_nifs_autorizados');
       if (raw) {
         let lista = JSON.parse(raw);
-        lista = lista.filter(x => String(x.nif).trim().toLowerCase() !== String(nif).trim().toLowerCase());
+        lista = lista.filter(x => String(x.nif).trim().toLowerCase() !== nifLimpo.toLowerCase());
         localStorage.setItem('senai_nifs_autorizados', JSON.stringify(lista));
       }
     } catch (e) {}
@@ -771,12 +783,93 @@
     const client = window.authService?.client;
     if (client) {
       try {
-        await client.from('nifs_autorizados').delete().eq('nif', nif);
+        await client.from('nifs_autorizados').delete().eq('nif', nifLimpo);
       } catch (e) {}
     }
 
-    coordMostrarToast(`NIF ${nif} removido com sucesso.`);
+    coordMostrarToast(`NIF ${nifLimpo} removido com sucesso.`);
     coordCarregarNifsAutorizados();
+  }
+
+  function openEditTeacherModal(nif) {
+    if (!nif) return;
+    const nifLimpo = String(nif).trim().toLowerCase();
+    let docente = null;
+
+    try {
+      const raw = localStorage.getItem('senai_nifs_autorizados');
+      if (raw) {
+        const lista = JSON.parse(raw);
+        docente = lista.find(x => String(x.nif).trim().toLowerCase() === nifLimpo) || null;
+      }
+    } catch (e) {}
+
+    if (!docente) {
+      coordMostrarToast('Não foi possível localizar os dados do docente para edição.');
+      return;
+    }
+
+    const nifEl = document.getElementById('editTeacherNif');
+    const nameEl = document.getElementById('editTeacherName');
+    const catEl = document.getElementById('editTeacherCategory');
+
+    if (nifEl) nifEl.value = docente.nif;
+    if (nameEl) nameEl.value = docente.nome || '';
+    if (catEl) catEl.value = docente.categoria || 'Docente Horista';
+
+    const modal = document.getElementById('modalEditTeacher');
+    if (modal) modal.classList.remove('hidden');
+  }
+
+  function closeEditTeacherModal() {
+    const modal = document.getElementById('modalEditTeacher');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  async function coordSalvarEdicaoDocente(e) {
+    if (e) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      if (typeof e.stopPropagation === 'function') e.stopPropagation();
+    }
+
+    const nif = document.getElementById('editTeacherNif')?.value?.trim() || '';
+    const nome = document.getElementById('editTeacherName')?.value?.trim() || '';
+    const categoria = document.getElementById('editTeacherCategory')?.value || 'Docente Horista';
+
+    if (!nif || !nome) {
+      alert('Informe o Nome Completo do docente.');
+      return false;
+    }
+
+    // Atualizar no localStorage preservando o NIF original
+    try {
+      const raw = localStorage.getItem('senai_nifs_autorizados');
+      if (raw) {
+        const lista = JSON.parse(raw);
+        const idx = lista.findIndex(x => String(x.nif).trim().toLowerCase() === nif.toLowerCase());
+        if (idx !== -1) {
+          lista[idx] = {
+            ...lista[idx],
+            nome,
+            categoria
+          };
+          localStorage.setItem('senai_nifs_autorizados', JSON.stringify(lista));
+        }
+      }
+    } catch (err) {}
+
+    // Atualizar no Supabase se conectado
+    const client = window.authService?.client;
+    if (client) {
+      try {
+        await client.from('nifs_autorizados').update({ nome, categoria }).eq('nif', nif);
+      } catch (err) {}
+    }
+
+    closeEditTeacherModal();
+    coordMostrarToast(`Informações de ${nome} (NIF ${nif}) atualizadas com sucesso.`);
+    coordCarregarNifsAutorizados();
+    return false;
   }
 
   function openDocentesCadastradosModal() {
@@ -966,6 +1059,9 @@
   window.coordExportarDossie = coordExportarDossie;
   window.coordAutorizarNif = coordAutorizarNif;
   window.coordRemoverNif = coordRemoverNif;
+  window.openEditTeacherModal = openEditTeacherModal;
+  window.closeEditTeacherModal = closeEditTeacherModal;
+  window.coordSalvarEdicaoDocente = coordSalvarEdicaoDocente;
   window.coordAprovarReset = coordAprovarReset;
   window.coordAprovarTodosResets = coordAprovarTodosResets;
   window.coordMostrarToast = coordMostrarToast;
