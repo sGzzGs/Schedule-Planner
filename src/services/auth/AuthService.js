@@ -10,13 +10,46 @@ export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 export const AUTH_STORAGE_KEY = 'senai_hub_auth_session';
 
 /**
+ * Normaliza o NIF removendo opcionalmente o prefixo "SN" (maiúsculo ou minúsculo)
+ * @param {string} nif
+ * @returns {string}
+ */
+export function normalizeNif(nif) {
+  if (!nif) return '';
+  const trimmed = String(nif).trim();
+  if (!trimmed) return '';
+  return trimmed.replace(/^sn[\s-]*(?=\S)/i, '').toLowerCase();
+}
+
+/**
+ * Gera variações possíveis (com e sem prefixo SN) para consulta no banco
+ * @param {string} nif
+ * @returns {string[]}
+ */
+export function getNifVariants(nif) {
+  const raw = String(nif || '').trim();
+  const normalized = normalizeNif(raw);
+  if (!normalized) return [];
+  const variants = new Set([normalized]);
+  if (raw) variants.add(raw);
+  if (normalized !== 'carlos') {
+    variants.add(`SN${normalized}`);
+    variants.add(`sn${normalized}`);
+    variants.add(`Sn${normalized}`);
+    variants.add(`SN${normalized.toUpperCase()}`);
+    variants.add(`sn${normalized.toUpperCase()}`);
+  }
+  return Array.from(variants);
+}
+
+/**
  * Mapeia o identificador NIF/Login fornecido para o formato de e-mail interno do Supabase
  * @param {string} nif 
  * @returns {string}
  */
 export function formatEmailFromNif(nif) {
-  if (!nif) return '';
-  const clean = String(nif).trim().toLowerCase();
+  const clean = normalizeNif(nif);
+  if (!clean) return '';
   if (clean === 'carlos') {
     return 'carlos@senai.hub';
   }
@@ -183,7 +216,7 @@ export class AuthService {
    * @param {string} senha
    */
   async login(nif, senha) {
-    const cleanNif = String(nif || '').trim();
+    const cleanNif = normalizeNif(nif);
     const cleanSenha = String(senha || '').trim();
 
     if (!cleanNif || !cleanSenha) {
@@ -201,7 +234,7 @@ export class AuthService {
 
       if (error) {
         // Fallback offline para a coordenação caso o serviço remoto esteja indisponível
-        if (cleanNif.toLowerCase() === 'carlos' && cleanSenha === 'cafe15') {
+        if (cleanNif === 'carlos' && cleanSenha === 'cafe15') {
           const mockUser = {
             id: 'ee2764b6-5f64-4947-b40a-aee3604b144c',
             nif: 'carlos',
@@ -216,6 +249,25 @@ export class AuthService {
           this.notifyListeners();
           return { success: true, user: mockUser, offline: true };
         }
+
+        // Fallback para contas legadas criadas com prefixo "sn" no e-mail do Supabase Auth
+        if (cleanNif !== 'carlos') {
+          const legacyEmail = `sn${cleanNif}@senai.hub`;
+          if (legacyEmail !== email) {
+            const legacyRes = await this.client.auth.signInWithPassword({
+              email: legacyEmail,
+              password: cleanSenha
+            });
+            if (!legacyRes.error && legacyRes.data?.user) {
+              const perfilLegado = await this.carregarPerfilUsuario(legacyRes.data.user);
+              if (cleanSenha === 'senai102') {
+                perfilLegado.senha_provisoria = true;
+              }
+              return { success: true, user: perfilLegado };
+            }
+          }
+        }
+
         throw new Error(error.message || 'Credenciais inválidas para o NIF informado.');
       }
 
@@ -270,7 +322,7 @@ export class AuthService {
    * Primeiro acesso do professor usando o código SN / NIF autorizado
    */
   async primeiroAcesso({ nif, nome, senha }) {
-    const cleanNif = String(nif || '').trim();
+    const cleanNif = normalizeNif(nif);
     const cleanNome = String(nome || '').trim();
     const cleanSenha = String(senha || '').trim();
 
@@ -285,12 +337,14 @@ export class AuthService {
     const email = formatEmailFromNif(cleanNif);
 
     if (this.client) {
-      // 1. Verificar se o NIF está na lista de autorizados pela coordenação
-      const { data: authNif, error: checkErr } = await this.client
+      // 1. Verificar se o NIF está na lista de autorizados pela coordenação (com ou sem SN)
+      const nifVariants = getNifVariants(nif);
+      const { data: authNifList } = await this.client
         .from('nifs_autorizados')
         .select('*')
-        .eq('nif', cleanNif)
-        .maybeSingle();
+        .in('nif', nifVariants)
+        .limit(1);
+      const authNif = Array.isArray(authNifList) && authNifList.length > 0 ? authNifList[0] : null;
 
       if (!authNif) {
         throw new Error(`O NIF ${cleanNif} não foi autorizado pela Coordenação. Solicite à Coordenação Pedagógica.`);
@@ -340,7 +394,7 @@ export class AuthService {
             utilizado: true,
             utilizado_em: new Date().toISOString()
           })
-          .eq('nif', cleanNif);
+          .eq('nif', authNif.nif);
       }
 
       // 5. Autenticar automaticamente
@@ -368,7 +422,7 @@ export class AuthService {
    * Envia uma solicitação de redefinição de senha para a Coordenação Pedagógica
    */
   async solicitarReset({ nif, nome }) {
-    const cleanNif = String(nif || '').trim();
+    const cleanNif = normalizeNif(nif);
     const cleanNome = String(nome || '').trim();
 
     if (!cleanNif) {

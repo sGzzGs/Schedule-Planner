@@ -1,6 +1,6 @@
 // Created at: 2026-10-19 16:48
 import { describe, it, expect, beforeEach } from 'vitest';
-import { AuthService, formatEmailFromNif } from '../../../src/services/auth/AuthService.js';
+import { AuthService, formatEmailFromNif, normalizeNif, getNifVariants } from '../../../src/services/auth/AuthService.js';
 
 describe('AuthService & Gestão de NIFs (SENAI)', () => {
   let auth;
@@ -26,6 +26,23 @@ describe('AuthService & Gestão de NIFs (SENAI)', () => {
       expect(formatEmailFromNif('')).toBe('');
       expect(formatEmailFromNif(null)).toBe('');
       expect(formatEmailFromNif(undefined)).toBe('');
+    });
+
+    it('deve tratar prefixo SN (maiúsculo ou minúsculo) como opcional no NIF e no e-mail', () => {
+      expect(normalizeNif('SN1082233')).toBe('1082233');
+      expect(normalizeNif('sn1082233')).toBe('1082233');
+      expect(normalizeNif('Sn 1082233')).toBe('1082233');
+      expect(normalizeNif('1082233')).toBe('1082233');
+      expect(normalizeNif('CARLOS')).toBe('carlos');
+
+      expect(formatEmailFromNif('SN491201')).toBe('491201@senai.hub');
+      expect(formatEmailFromNif('sn491201')).toBe('491201@senai.hub');
+      expect(formatEmailFromNif('491201')).toBe('491201@senai.hub');
+
+      const variants = getNifVariants('1082233');
+      expect(variants).toContain('1082233');
+      expect(variants).toContain('SN1082233');
+      expect(variants).toContain('sn1082233');
     });
   });
 
@@ -90,6 +107,22 @@ describe('AuthService & Gestão de NIFs (SENAI)', () => {
       const res = await auth.trocarSenha('123');
       expect(res.success).toBe(true);
       expect(auth.currentUser.senha_provisoria).toBe(false);
+    });
+
+    it('deve permitir login e primeiro acesso com ou sem SN (maiúsculo/minúsculo) de forma equivalente', async () => {
+      const resLoginSn = await auth.login('SN491201', 'senha123');
+      expect(resLoginSn.success).toBe(true);
+      expect(resLoginSn.user.nif).toBe('491201');
+      expect(resLoginSn.user.email).toBe('491201@senai.hub');
+
+      const resLoginLower = await auth.login('sn491201', 'senha123');
+      expect(resLoginLower.success).toBe(true);
+      expect(resLoginLower.user.nif).toBe('491201');
+
+      const resPrimeiro = await auth.primeiroAcesso({ nif: 'Sn1082233', senha: '123' });
+      expect(resPrimeiro.success).toBe(true);
+      expect(resPrimeiro.user.nif).toBe('1082233');
+      expect(resPrimeiro.user.email).toBe('1082233@senai.hub');
     });
   });
 });

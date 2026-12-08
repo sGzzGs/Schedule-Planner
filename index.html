@@ -2452,7 +2452,7 @@
         <div class="auth-field-group">
           <label class="auth-field-label" for="auth-login-nif">NIF ou Usuário</label>
           <input type="text" id="auth-login-nif" class="auth-field-input" placeholder="Ex: SN0000" maxlength="14" required autocomplete="username">
-          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Digite seu NIF ou SN cadastrado.</span>
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Digite seu NIF com ou sem "SN" (maiúsculo ou minúsculo).</span>
         </div>
 
         <div class="auth-field-group">
@@ -2480,6 +2480,7 @@
         <div class="auth-field-group">
           <label class="auth-field-label" for="auth-reg-nif">Seu NIF (Código SN)</label>
           <input type="text" id="auth-reg-nif" class="auth-field-input" placeholder="Ex: 1082233" maxlength="14" required oninput="atualizarNomeDocentePrimeiroAcesso(this.value)">
+          <span style="font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block;">Opcional incluir "SN" antes do número (ex: SN1082233 ou 1082233).</span>
         </div>
 
         <!-- Exibição automática do Nome do Docente identificado no cadastro prévio da Coordenação -->

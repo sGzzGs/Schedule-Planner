@@ -570,6 +570,29 @@
     coordMostrarToast(`Dossiê consolidado de ausências de ${aluno?.nome_discente || 'aluno'} exportado.`);
   }
 
+  function normCoordNif(nif) {
+    if (typeof window.normalizeNif === 'function') return window.normalizeNif(nif);
+    if (!nif) return '';
+    const trimmed = String(nif).trim();
+    if (!trimmed) return '';
+    return trimmed.replace(/^sn[\s-]*(?=\S)/i, '').toLowerCase();
+  }
+
+  function getCoordNifVariants(nif) {
+    if (typeof window.getNifVariants === 'function') return window.getNifVariants(nif);
+    const raw = String(nif || '').trim();
+    const norm = normCoordNif(raw);
+    if (!norm) return [];
+    const set = new Set([norm]);
+    if (raw) set.add(raw);
+    if (norm !== 'carlos') {
+      set.add(`SN${norm}`);
+      set.add(`sn${norm}`);
+      set.add(`Sn${norm}`);
+    }
+    return Array.from(set);
+  }
+
   /**
    * Gestão de NIFs Autorizados (Persistência Híbrida LocalStorage + Supabase)
    */
@@ -598,18 +621,21 @@
       }
     }
 
-    // Mesclar lista do Supabase com lista local sem duplicar
+    // Mesclar lista do Supabase com lista local sem duplicar (ignorando prefixo SN)
     const map = new Map();
     if (Array.isArray(dataSupabase)) {
       dataSupabase.forEach(item => {
-        if (item && item.nif) map.set(String(item.nif).trim().toLowerCase(), item);
+        if (item && item.nif) {
+          const k = normCoordNif(item.nif);
+          if (k) map.set(k, item);
+        }
       });
     }
     if (Array.isArray(listaLocal)) {
       listaLocal.forEach(item => {
         if (item && item.nif) {
-          const k = String(item.nif).trim().toLowerCase();
-          if (!map.has(k)) {
+          const k = normCoordNif(item.nif);
+          if (k && !map.has(k)) {
             map.set(k, item);
           }
         }
@@ -697,8 +723,14 @@
       return false;
     }
 
+    const nifNormalizado = normCoordNif(nif);
+    if (!nifNormalizado) {
+      alert('Informe um NIF / SN válido.');
+      return false;
+    }
+
     const novoRegistro = {
-      nif,
+      nif: nifNormalizado,
       nome,
       categoria,
       unidade: 'SENAI Humberto Reis Costa',
@@ -711,7 +743,7 @@
       let lista = [];
       const raw = localStorage.getItem('senai_nifs_autorizados');
       if (raw) lista = JSON.parse(raw);
-      lista = lista.filter(x => String(x.nif).trim().toLowerCase() !== nif.toLowerCase());
+      lista = lista.filter(x => normCoordNif(x.nif) !== nifNormalizado);
       lista.unshift(novoRegistro);
       localStorage.setItem('senai_nifs_autorizados', JSON.stringify(lista));
 
@@ -751,20 +783,20 @@
     const modal = document.getElementById('modalNewTeacher');
     if (modal) modal.classList.add('hidden');
 
-    coordMostrarToast(`NIF ${nif} autorizado com sucesso para ${nome}. O docente pode realizar o Primeiro Acesso.`);
+    coordMostrarToast(`NIF ${nifNormalizado} autorizado com sucesso para ${nome}. O docente pode realizar o Primeiro Acesso.`);
     coordCarregarNifsAutorizados();
     return false;
   }
 
   async function coordRemoverNif(nif) {
     if (!nif) return;
-    const nifLimpo = String(nif).trim();
+    const nifLimpo = normCoordNif(nif);
 
     if (!confirm(`1ª Confirmação (1/3): Deseja realmente iniciar a exclusão do NIF ${nifLimpo}?`)) return;
     if (!confirm(`2ª Confirmação (2/3): Esta ação removerá permanentemente o acesso do docente vinculado ao NIF ${nifLimpo}. Deseja continuar?`)) return;
 
     const confirmacaoDigitada = prompt(`3ª Confirmação (3/3): Para confirmar a exclusão definitiva, digite o NIF "${nifLimpo}" abaixo:`);
-    if (confirmacaoDigitada === null || String(confirmacaoDigitada).trim().toLowerCase() !== nifLimpo.toLowerCase()) {
+    if (confirmacaoDigitada === null || normCoordNif(confirmacaoDigitada) !== nifLimpo) {
       coordMostrarToast('Exclusão cancelada. O NIF não foi alterado.');
       return;
     }
@@ -774,7 +806,7 @@
       const raw = localStorage.getItem('senai_nifs_autorizados');
       if (raw) {
         let lista = JSON.parse(raw);
-        lista = lista.filter(x => String(x.nif).trim().toLowerCase() !== nifLimpo.toLowerCase());
+        lista = lista.filter(x => normCoordNif(x.nif) !== nifLimpo);
         localStorage.setItem('senai_nifs_autorizados', JSON.stringify(lista));
       }
     } catch (e) {}
@@ -783,7 +815,7 @@
     const client = window.authService?.client;
     if (client) {
       try {
-        await client.from('nifs_autorizados').delete().eq('nif', nifLimpo);
+        await client.from('nifs_autorizados').delete().in('nif', getCoordNifVariants(nif));
       } catch (e) {}
     }
 
@@ -793,14 +825,14 @@
 
   function openEditTeacherModal(nif) {
     if (!nif) return;
-    const nifLimpo = String(nif).trim().toLowerCase();
+    const nifLimpo = normCoordNif(nif);
     let docente = null;
 
     try {
       const raw = localStorage.getItem('senai_nifs_autorizados');
       if (raw) {
         const lista = JSON.parse(raw);
-        docente = lista.find(x => String(x.nif).trim().toLowerCase() === nifLimpo) || null;
+        docente = lista.find(x => normCoordNif(x.nif) === nifLimpo) || null;
       }
     } catch (e) {}
 
@@ -842,11 +874,12 @@
     }
 
     // Atualizar no localStorage preservando o NIF original
+    const nifNorm = normCoordNif(nif);
     try {
       const raw = localStorage.getItem('senai_nifs_autorizados');
       if (raw) {
         const lista = JSON.parse(raw);
-        const idx = lista.findIndex(x => String(x.nif).trim().toLowerCase() === nif.toLowerCase());
+        const idx = lista.findIndex(x => normCoordNif(x.nif) === nifNorm);
         if (idx !== -1) {
           lista[idx] = {
             ...lista[idx],
@@ -862,7 +895,7 @@
     const client = window.authService?.client;
     if (client) {
       try {
-        await client.from('nifs_autorizados').update({ nome, categoria }).eq('nif', nif);
+        await client.from('nifs_autorizados').update({ nome, categoria }).in('nif', getCoordNifVariants(nif));
       } catch (err) {}
     }
 

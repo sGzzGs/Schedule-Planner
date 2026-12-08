@@ -20,9 +20,32 @@
     return s;
   }
 
-  function formatEmailFromNif(nif) {
+  function normalizeNif(nif) {
     if (!nif) return '';
-    const clean = String(nif).trim().toLowerCase();
+    const trimmed = String(nif).trim();
+    if (!trimmed) return '';
+    return trimmed.replace(/^sn[\s-]*(?=\S)/i, '').toLowerCase();
+  }
+
+  function getNifVariants(nif) {
+    const raw = String(nif || '').trim();
+    const normalized = normalizeNif(raw);
+    if (!normalized) return [];
+    const variants = new Set([normalized]);
+    if (raw) variants.add(raw);
+    if (normalized !== 'carlos') {
+      variants.add(`SN${normalized}`);
+      variants.add(`sn${normalized}`);
+      variants.add(`Sn${normalized}`);
+      variants.add(`SN${normalized.toUpperCase()}`);
+      variants.add(`sn${normalized.toUpperCase()}`);
+    }
+    return Array.from(variants);
+  }
+
+  function formatEmailFromNif(nif) {
+    const clean = normalizeNif(nif);
+    if (!clean) return '';
     if (clean === 'carlos') {
       return 'carlos@senai.hub';
     }
@@ -160,7 +183,7 @@
     }
 
     async login(nif, senha) {
-      const cleanNif = String(nif || '').trim();
+      const cleanNif = normalizeNif(nif);
       const cleanSenha = String(senha || '').trim();
 
       if (!cleanNif || !cleanSenha) {
@@ -178,7 +201,7 @@
 
         if (error) {
           // Fallback offline para Carlos se erro de conexão
-          if (cleanNif.toLowerCase() === 'carlos' && cleanSenha === 'cafe15') {
+          if (cleanNif === 'carlos' && cleanSenha === 'cafe15') {
             const mockUser = {
               id: 'ee2764b6-5f64-4947-b40a-aee3604b144c',
               nif: 'carlos',
@@ -194,6 +217,27 @@
             this.notificarMudanca();
             return { success: true, user: mockUser, offline: true };
           }
+
+          // Fallback para contas legadas criadas com prefixo "sn" no e-mail do Supabase Auth
+          if (cleanNif !== 'carlos') {
+            const legacyEmail = `sn${cleanNif}@senai.hub`;
+            if (legacyEmail !== email) {
+              const legacyRes = await this.client.auth.signInWithPassword({
+                email: legacyEmail,
+                password: formatAuthPassword(cleanSenha)
+              });
+              if (!legacyRes.error && legacyRes.data?.user) {
+                const perfilLegado = await this.carregarPerfilUsuario(legacyRes.data.user, { forceNotify: true });
+                if (cleanSenha === 'senai102') {
+                  perfilLegado.senha_provisoria = true;
+                  this.salvarSessaoLocal(perfilLegado);
+                  this.abrirModalTrocaSenhaProvisoria();
+                }
+                return { success: true, user: perfilLegado };
+              }
+            }
+          }
+
           throw new Error(error.message || 'Credenciais inválidas para o NIF informado.');
         }
 
@@ -250,7 +294,7 @@
     }
 
     async primeiroAcesso({ nif, nome, senha, definirPessoalDiretamente = false }) {
-      const cleanNif = String(nif || '').trim();
+      const cleanNif = normalizeNif(nif);
       let cleanNome = String(nome || '').trim();
       const cleanSenha = String(senha || '').trim();
 
@@ -269,12 +313,14 @@
       const email = formatEmailFromNif(cleanNif);
 
       if (this.client) {
-        // Verificar se NIF foi autorizado pela coordenação
-        const { data: authNif, error: checkErr } = await this.client
+        // Verificar se NIF foi autorizado pela coordenação (aceita com ou sem prefixo SN)
+        const nifVariants = getNifVariants(nif);
+        const { data: authNifList } = await this.client
           .from('nifs_autorizados')
           .select('*')
-          .eq('nif', cleanNif)
-          .maybeSingle();
+          .in('nif', nifVariants)
+          .limit(1);
+        const authNif = Array.isArray(authNifList) && authNifList.length > 0 ? authNifList[0] : null;
 
         if (!authNif) {
           throw new Error(`O NIF ${cleanNif} não consta como autorizado pela Coordenação. Solicite à Coordenação Pedagógica.`);
@@ -319,7 +365,7 @@
           await this.client
             .from('nifs_autorizados')
             .update({ utilizado: true, utilizado_em: new Date().toISOString() })
-            .eq('nif', cleanNif);
+            .eq('nif', authNif.nif);
         }
 
         const res = await this.login(cleanNif, cleanSenha);
@@ -352,7 +398,7 @@
     }
 
     async solicitarReset({ nif, nome }) {
-      const cleanNif = String(nif || '').trim();
+      const cleanNif = normalizeNif(nif);
       const cleanNome = String(nome || '').trim();
 
       if (!cleanNif) {
@@ -691,6 +737,8 @@
     }
   }
 
+  window.normalizeNif = normalizeNif;
+  window.getNifVariants = getNifVariants;
   window.authService = new AuthService();
 
   window.alternarAbaAuth = function(aba) {
@@ -903,12 +951,15 @@
 
   window.buscarNomeNifAutorizado = function(nif) {
     if (!nif) return '';
-    const cleanNif = String(nif).trim().toLowerCase();
+    const cleanNif = window.normalizeNif ? window.normalizeNif(nif) : String(nif).trim().replace(/^sn[\s-]*(?=\S)/i, '').toLowerCase();
     try {
       const raw = localStorage.getItem('senai_nifs_autorizados');
       if (raw) {
         const list = JSON.parse(raw);
-        const item = list.find(x => String(x.nif).trim().toLowerCase() === cleanNif);
+        const item = list.find(x => {
+          const itemNif = window.normalizeNif ? window.normalizeNif(x.nif) : String(x.nif).trim().replace(/^sn[\s-]*(?=\S)/i, '').toLowerCase();
+          return itemNif === cleanNif;
+        });
         if (item && item.nome) return item.nome;
       }
     } catch (e) {}
@@ -931,11 +982,13 @@
       previewGroup.style.display = 'block';
     } else if (window.authService?.client) {
       try {
-        const { data } = await window.authService.client
+        const variants = window.getNifVariants ? window.getNifVariants(nif) : [nif.trim()];
+        const { data: list } = await window.authService.client
           .from('nifs_autorizados')
           .select('nome')
-          .eq('nif', nif.trim())
-          .maybeSingle();
+          .in('nif', variants)
+          .limit(1);
+        const data = Array.isArray(list) && list.length > 0 ? list[0] : null;
         if (data && data.nome) {
           previewEl.textContent = data.nome;
           previewGroup.style.display = 'block';
