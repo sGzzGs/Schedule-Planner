@@ -1626,41 +1626,41 @@
   </div>
 
   <!-- MODAL DE ANOTAÇÕES LIVRES DO DIÁRIO DA TURMA -->
-  <div id="comp-modal-anotacoes-diario" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="comp-notes-modal-title">
+  <div id="comp-modal-anotacoes-diario" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="comp-notes-modal-title">
     <div id="comp-modal-anotacoes-backdrop" aria-hidden="true" class="fixed inset-0 bg-[#4A2A1A]/20 backdrop-blur-sm z-10 transition-opacity"></div>
 
-    <main class="relative z-20 w-full max-w-[640px]">
-      <div class="bg-white rounded-2xl shadow-modal border border-timber-200 overflow-hidden transform transition-all flex flex-col">
-        <header class="px-6 pt-5 pb-4 flex items-center justify-between border-b border-timber-200/60 bg-white">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0 shadow-sm text-amber-800">
-              <i class="fa-regular fa-note-sticky text-lg"></i>
+    <main class="relative z-20 w-[94vw] max-w-5xl h-[85vh] flex flex-col">
+      <div class="bg-white rounded-2xl shadow-modal border border-timber-200 overflow-hidden transform transition-all flex flex-col h-full">
+        <header class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-timber-200/60 bg-white shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 flex items-center justify-center shrink-0 shadow-sm text-amber-800">
+              <i class="fa-regular fa-note-sticky text-base"></i>
             </div>
-            <div>
-              <h2 id="comp-notes-modal-title" class="text-lg font-bold text-timber-800 leading-snug tracking-tight">
+            <div class="flex items-baseline gap-2.5 flex-wrap min-w-0">
+              <h2 id="comp-notes-modal-title" class="text-base font-bold text-timber-800 leading-none tracking-tight whitespace-nowrap">
                 Anotações do Diário
               </h2>
-              <p id="comp-notes-modal-turma" class="text-xs text-timber-500 font-medium">Turma ativa</p>
+              <span id="comp-notes-modal-turma" class="text-xs text-timber-500 font-medium whitespace-nowrap">Turma ativa</span>
             </div>
           </div>
-          <button type="button" id="comp-modal-anotacoes-close" aria-label="Fechar janela" class="text-timber-500 hover:text-timber-800 p-1.5 rounded-lg hover:bg-timber-100 transition-colors">
-            <i class="fa-solid fa-xmark text-lg"></i>
-          </button>
+
+          <div class="flex items-center gap-3 ml-auto">
+            <button type="button" id="comp-btn-inserir-datahora" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-timber-50 border border-timber-200 hover:border-amber-400 hover:bg-amber-50 text-timber-800 text-xs font-semibold shadow-sm transition-all whitespace-nowrap">
+              <i class="fa-regular fa-clock text-amber-700"></i>
+              <span>Inserir Data/Hora</span>
+            </button>
+            <span id="comp-notes-save-status" class="text-xs text-timber-500 font-medium whitespace-nowrap"></span>
+            <button type="button" id="comp-modal-anotacoes-close" aria-label="Fechar janela" class="text-timber-500 hover:text-timber-800 p-1.5 rounded-lg hover:bg-timber-100 transition-colors">
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+          </div>
         </header>
 
-        <div class="px-6 py-3 bg-timber-50/70 border-b border-timber-200/60 flex items-center justify-between gap-3">
-          <button type="button" id="comp-btn-inserir-datahora" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-timber-200 hover:border-amber-400 hover:bg-amber-50 text-timber-800 text-xs font-semibold shadow-sm transition-all">
-            <i class="fa-regular fa-clock text-amber-700"></i>
-            <span>Inserir Data/Hora</span>
-          </button>
-          <span id="comp-notes-save-status" class="text-xs text-timber-500 font-medium"></span>
+        <div class="p-4 sm:p-5 bg-white flex-1 flex flex-col min-h-0">
+          <textarea id="comp-notes-textarea" class="w-full flex-1 min-h-0 rounded-xl border border-timber-200 bg-timber-50/30 p-4 text-sm text-timber-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 resize-none" placeholder="Escreva livremente observações, recados ou registros da turma..."></textarea>
         </div>
 
-        <div class="p-6 bg-white">
-          <textarea id="comp-notes-textarea" rows="10" class="w-full rounded-xl border border-timber-200 bg-timber-50/30 p-4 text-sm text-timber-900 leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400/50 focus:border-amber-400 resize-y" placeholder="Escreva livremente observações, recados ou registros da turma..."></textarea>
-        </div>
-
-        <footer class="px-6 py-4 bg-timber-50/60 border-t border-timber-200/60 flex items-center justify-end">
+        <footer class="px-5 py-3 bg-timber-50/60 border-t border-timber-200/60 flex items-center justify-end shrink-0">
           <button type="button" id="comp-modal-anotacoes-done" class="px-4 py-2 rounded-xl bg-[#4A2A1A] hover:bg-[#341A0E] text-white text-sm font-semibold shadow-sm transition-colors">
             Concluir
           </button>
