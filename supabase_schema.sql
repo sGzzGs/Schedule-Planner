@@ -232,6 +232,10 @@ DROP POLICY IF EXISTS "Docente atualiza seus alunos" ON public.alunos_governanca
 CREATE POLICY "Docente atualiza seus alunos" ON public.alunos_governanca
     FOR ALL TO authenticated USING (docente_id = auth.uid());
 
+DROP POLICY IF EXISTS "Coordenação pode inserir governança" ON public.alunos_governanca;
+CREATE POLICY "Coordenação pode inserir governança" ON public.alunos_governanca
+    FOR INSERT TO authenticated WITH CHECK (public.is_coordenador());
+
 DROP POLICY IF EXISTS "Coordenação pode registrar recomendação e atesto" ON public.alunos_governanca;
 CREATE POLICY "Coordenação pode registrar recomendação e atesto" ON public.alunos_governanca
     FOR UPDATE TO authenticated USING (public.is_coordenador())

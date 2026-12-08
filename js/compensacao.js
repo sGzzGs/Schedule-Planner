@@ -2678,13 +2678,16 @@ async function compConfirmarEImprimirModal() {
   // Sincronizar flag de impressão com Supabase
   if (window.authService?.client) {
     try {
-      window.authService.client
+      const codTurmaAtual = String(CompState?.turmaAtual || CompState?.codigoTurma || '').trim();
+      let qPrint = window.authService.client
         .from('alunos_governanca')
         .update({
           faltas_ultima_impressao_docente: faltasAteHoje,
           data_impressao_docente: new Date().toISOString()
         })
         .ilike('nome_discente', al);
+      if (codTurmaAtual) qPrint = qPrint.eq('codigo_turma', codTurmaAtual);
+      await qPrint;
     } catch (e) {
       console.warn('[Compensação] Falha ao sincronizar impressão no Supabase:', e);
     }
@@ -2717,13 +2720,16 @@ async function compImprimirModalEmBranco() {
   // Sincronizar flag de impressão com Supabase
   if (window.authService?.client) {
     try {
-      window.authService.client
+      const codTurmaAtual = String(CompState?.turmaAtual || CompState?.codigoTurma || '').trim();
+      let qPrint = window.authService.client
         .from('alunos_governanca')
         .update({
           faltas_ultima_impressao_docente: faltasAteHoje,
           data_impressao_docente: new Date().toISOString()
         })
         .ilike('nome_discente', al);
+      if (codTurmaAtual) qPrint = qPrint.eq('codigo_turma', codTurmaAtual);
+      await qPrint;
     } catch (e) {
       console.warn('[Compensação] Falha ao sincronizar impressão no Supabase:', e);
     }
@@ -4304,13 +4310,16 @@ async function compAceitarRecomendacaoEvasao(nome) {
   const client = window.authService?.client;
   if (client) {
     try {
-      await client
+      const codTurmaAtual = String(CompState?.turmaAtual || CompState?.codigoTurma || '').trim();
+      let qEvasao = client
         .from('alunos_governanca')
         .update({
           status_evasao: 'evadido',
           aceita_docente_em: new Date().toISOString()
         })
         .ilike('nome_discente', nome);
+      if (codTurmaAtual) qEvasao = qEvasao.eq('codigo_turma', codTurmaAtual);
+      await qEvasao;
     } catch (e) {
       console.warn('[Compensação] Falha ao sincronizar evasão no Supabase:', e);
     }

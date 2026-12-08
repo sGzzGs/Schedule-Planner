@@ -55,6 +55,187 @@
     }
   }
 
+  let turmasOnlineCache = [];
+  let docentesOnlineCache = [];
+
+  /**
+   * Consolida turmas, frequências, perfis e governança diretamente das tabelas online do Supabase
+   */
+  async function coordConsolidarDadosOnline(client) {
+    const [turmasRes, freqRes, govRes, perfisRes] = await Promise.all([
+      client.from('turmas_docente').select('id, docente_id, codigo_turma, nome_curso, unidade_curricular, dados, atualizado_em'),
+      client.from('frequencias_discente').select('id, turma_id, codigo_turma, docente_id, aluno_nome, data_aula, horas_falta, atualizado_em'),
+      client.from('alunos_governanca').select('*').order('perc_faltas', { ascending: false }),
+      client.from('perfis_usuarios').select('id, nome, nif, role')
+    ]);
+
+    const turmas = Array.isArray(turmasRes?.data) && !turmasRes?.error ? turmasRes.data : [];
+    const frequencias = Array.isArray(freqRes?.data) && !freqRes?.error ? freqRes.data : [];
+    const governanca = Array.isArray(govRes?.data) && !govRes?.error ? govRes.data : [];
+    const perfis = Array.isArray(perfisRes?.data) && !perfisRes?.error ? perfisRes.data : [];
+
+    const perfisMap = new Map();
+    perfis.forEach(p => {
+      if (p?.id) perfisMap.set(p.id, p);
+    });
+
+    const govMap = new Map();
+    governanca.forEach(g => {
+      const nomeGov = g.nome_discente || g.nome_aluno || '';
+      const key = `${String(g.codigo_turma || '').trim().toLowerCase()}::${String(nomeGov).trim().toLowerCase()}`;
+      if (g.codigo_turma && nomeGov) govMap.set(key, g);
+    });
+
+    const freqByTurma = new Map();
+    const freqByDocenteCodigo = new Map();
+    frequencias.forEach(f => {
+      const tId = f?.turma_id;
+      if (tId) {
+        if (!freqByTurma.has(tId)) freqByTurma.set(tId, []);
+        freqByTurma.get(tId).push(f);
+      }
+      if (f?.docente_id && f?.codigo_turma) {
+        const dcKey = `${f.docente_id}::${String(f.codigo_turma).trim().toLowerCase()}`;
+        if (!freqByDocenteCodigo.has(dcKey)) freqByDocenteCodigo.set(dcKey, []);
+        freqByDocenteCodigo.get(dcKey).push(f);
+      }
+    });
+
+    const consolidados = [];
+    const chavesAdicionadas = new Set();
+    const turmasSet = new Set();
+    const docentesSet = new Set();
+
+    turmas.forEach(turmaRow => {
+      const dados = turmaRow?.dados && typeof turmaRow.dados === 'object' ? turmaRow.dados : {};
+      const codigoTurma = String(turmaRow.codigo_turma || dados.codigoTurma || dados.nomeTurma || turmaRow.id || '').trim();
+      if (codigoTurma) turmasSet.add(codigoTurma);
+
+      const docenteId = turmaRow.docente_id || null;
+      const perfilDocente = perfisMap.get(docenteId);
+      const nomeDocente = String(dados.docente || perfilDocente?.nome || 'Docente').trim();
+      if (nomeDocente) docentesSet.add(nomeDocente);
+
+      const cargaHoraria = Number(dados.cargaHoraria || dados.cargaTotal || 100) || 100;
+      const listaOrdem = Array.isArray(dados.ordemFisicaAlunos) && dados.ordemFisicaAlunos.length > 0
+        ? dados.ordemFisicaAlunos
+        : (Array.isArray(dados.alunos) ? dados.alunos : []);
+
+      const nomesAlunosMap = new Map();
+      listaOrdem.forEach(nome => {
+        const clean = String(nome || '').trim();
+        if (clean && !nomesAlunosMap.has(clean.toLowerCase())) {
+          nomesAlunosMap.set(clean.toLowerCase(), clean);
+        }
+      });
+
+      const faltasObj = dados.faltasPorAluno && typeof dados.faltasPorAluno === 'object' ? dados.faltasPorAluno : {};
+      Object.keys(faltasObj).forEach(nome => {
+        const clean = String(nome || '').trim();
+        if (clean && !nomesAlunosMap.has(clean.toLowerCase())) {
+          nomesAlunosMap.set(clean.toLowerCase(), clean);
+        }
+      });
+
+      const dcKey = `${docenteId || ''}::${codigoTurma.toLowerCase()}`;
+      const freqTurma = freqByTurma.get(turmaRow.id) || freqByDocenteCodigo.get(dcKey) || [];
+      const freqHorasByNome = new Map();
+      freqTurma.forEach(f => {
+        const clean = String(f.aluno_nome || f.nome_aluno || '').trim();
+        if (clean) {
+          const norm = clean.toLowerCase();
+          const horas = Number(f.horas_falta || 0);
+          freqHorasByNome.set(norm, (freqHorasByNome.get(norm) || 0) + horas);
+          if (!nomesAlunosMap.has(norm)) {
+            nomesAlunosMap.set(norm, clean);
+          }
+        }
+      });
+
+      nomesAlunosMap.forEach((nomeAluno, nomeNorm) => {
+        const key = `${codigoTurma.toLowerCase()}::${nomeNorm}`;
+        chavesAdicionadas.add(key);
+
+        const govRow = govMap.get(key);
+        const horasFreq = freqHorasByNome.get(nomeNorm) || 0;
+
+        let rawFaltas = faltasObj[nomeAluno];
+        if (rawFaltas === undefined) {
+          const matchedKey = Object.keys(faltasObj).find(k => k.trim().toLowerCase() === nomeNorm);
+          if (matchedKey) rawFaltas = faltasObj[matchedKey];
+        }
+
+        let totalFaltas = 0;
+        if (typeof rawFaltas === 'number') {
+          totalFaltas = rawFaltas;
+        } else if (rawFaltas && typeof rawFaltas === 'object') {
+          totalFaltas = Object.values(rawFaltas).reduce((acc, v) => acc + (Number(v) || 0), 0);
+        }
+        if (totalFaltas === 0 && horasFreq > 0) {
+          totalFaltas = horasFreq;
+        }
+        if (totalFaltas === 0 && govRow?.total_faltas) {
+          totalFaltas = Number(govRow.total_faltas) || 0;
+        }
+
+        const percCalculado = cargaHoraria > 0
+          ? Number(Math.min(100, (totalFaltas / cargaHoraria) * 100).toFixed(1))
+          : 0;
+        const percFaltas = totalFaltas > 0
+          ? percCalculado
+          : Number(govRow?.perc_faltas || 0);
+
+        const ultimasImpressas = dados.ultimasFaltasImpressas && typeof dados.ultimasFaltasImpressas === 'object'
+          ? Number(dados.ultimasFaltasImpressas[nomeAluno] || 0)
+          : 0;
+
+        const slugNome = nomeNorm.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'aluno';
+        consolidados.push({
+          id: govRow?.id || `gov_${turmaRow.id}_${slugNome}`,
+          _persisted: Boolean(govRow?.id),
+          docente_id: govRow?.docente_id || docenteId,
+          turma_id: turmaRow.id,
+          nome_discente: nomeAluno,
+          matricula: govRow?.matricula || '000000',
+          codigo_turma: codigoTurma,
+          nome_docente: nomeDocente,
+          total_faltas: totalFaltas,
+          carga_total: cargaHoraria,
+          perc_faltas: percFaltas,
+          faltas_ultima_impressao_docente: govRow?.faltas_ultima_impressao_docente ?? ultimasImpressas,
+          atestado_coordenacao: Boolean(govRow?.atestado_coordenacao || dados.coordenacaoPorAluno?.[nomeAluno]?.atestado),
+          data_atestado_coordenacao: govRow?.data_atestado_coordenacao || null,
+          status_evasao: govRow?.status_evasao || (dados.evadidosPorAluno?.[nomeAluno] ? 'evadido' : 'ativo'),
+          motivo_evasao: govRow?.motivo_evasao || '',
+          recomendada_em: govRow?.recomendada_em || null
+        });
+      });
+    });
+
+    // Preservar registros de alunos_governanca que eventualmente não estejam em turmas_docente
+    governanca.forEach(g => {
+      const nomeGov = g.nome_discente || g.nome_aluno || '';
+      const key = `${String(g.codigo_turma || '').trim().toLowerCase()}::${String(nomeGov).trim().toLowerCase()}`;
+      const perfilDocente = g.docente_id ? perfisMap.get(g.docente_id) : null;
+      const nomeDocente = g.nome_docente || perfilDocente?.nome || 'Docente';
+      if (g.codigo_turma) turmasSet.add(String(g.codigo_turma).trim());
+      if (nomeDocente) docentesSet.add(String(nomeDocente).trim());
+      if (!chavesAdicionadas.has(key)) {
+        consolidados.push({
+          ...g,
+          nome_discente: nomeGov,
+          nome_docente: nomeDocente,
+          _persisted: true
+        });
+      }
+    });
+
+    turmasOnlineCache = [...turmasSet].sort();
+    docentesOnlineCache = [...docentesSet].sort();
+
+    return consolidados.sort((a, b) => Number(b.perc_faltas || 0) - Number(a.perc_faltas || 0));
+  }
+
   /**
    * Inicializa o painel de governança da coordenação
    */
@@ -64,20 +245,14 @@
 
     if (client) {
       try {
-        const { data, error } = await client
-          .from('alunos_governanca')
-          .select('*')
-          .order('perc_faltas', { ascending: false });
-
-        if (data && !error && data.length > 0) {
-          dadosCarregados = data;
-        }
+        dadosCarregados = await coordConsolidarDadosOnline(client);
       } catch (err) {
         console.warn('[Coordenação] Falha ao consultar Supabase:', err);
+        dadosCarregados = [];
       }
-    }
-
-    if (!dadosCarregados || dadosCarregados.length === 0) {
+    } else {
+      turmasOnlineCache = [];
+      docentesOnlineCache = [];
       dadosCarregados = extrairAlunosLocais() || [];
     }
 
@@ -101,7 +276,7 @@
     let pendenciasDocente = 0;
     let pendenciasCoord = 0;
     let evasoesRecomendadas = 0;
-    const turmasSet = new Set();
+    const turmasSet = new Set(turmasOnlineCache);
 
     lista.forEach(a => {
       const perc = Number(a.perc_faltas || 0);
@@ -128,31 +303,31 @@
     const mediaFreq = totalAlunos > 0 ? (somaFreq / totalAlunos).toFixed(1) : '100.0';
 
     const kpiTotalEl = document.getElementById('kpi-total-monitorado');
-    if (kpiTotalEl) kpiTotalEl.textContent = totalAlunos;
+    if (kpiTotalEl) kpiTotalEl.textContent = String(totalAlunos);
 
     const kpiTurmasEl = document.getElementById('kpi-turmas-ativas');
     if (kpiTurmasEl) kpiTurmasEl.textContent = `${turmasSet.size} turmas ativas no semestre`;
 
     const kpiCriticosEl = document.getElementById('kpi-alunos-criticos');
-    if (kpiCriticosEl) kpiCriticosEl.textContent = criticos25;
+    if (kpiCriticosEl) kpiCriticosEl.textContent = String(criticos25);
 
     const kpiAtencaoEl = document.getElementById('kpi-alunos-atencao');
-    if (kpiAtencaoEl) kpiAtencaoEl.textContent = atencao10;
+    if (kpiAtencaoEl) kpiAtencaoEl.textContent = String(atencao10);
 
     const kpiPendenciasDocEl = document.getElementById('kpi-pendencias-docente');
-    if (kpiPendenciasDocEl) kpiPendenciasDocEl.textContent = pendenciasDocente;
+    if (kpiPendenciasDocEl) kpiPendenciasDocEl.textContent = String(pendenciasDocente);
 
     const kpiPendenciasCoordEl = document.getElementById('kpi-pendencias-coordenacao');
-    if (kpiPendenciasCoordEl) kpiPendenciasCoordEl.textContent = pendenciasCoord;
+    if (kpiPendenciasCoordEl) kpiPendenciasCoordEl.textContent = String(pendenciasCoord);
 
     const kpiFichasTotalEl = document.getElementById('kpi-fichas-pendentes-total');
-    if (kpiFichasTotalEl) kpiFichasTotalEl.textContent = (pendenciasDocente + pendenciasCoord);
+    if (kpiFichasTotalEl) kpiFichasTotalEl.textContent = String(pendenciasDocente + pendenciasCoord);
 
     const kpiFreqEl = document.getElementById('kpi-media-frequencia');
     if (kpiFreqEl) kpiFreqEl.textContent = `${mediaFreq}%`;
 
     const kpiEvasoesEl = document.getElementById('kpi-evasoes-recomendadas');
-    if (kpiEvasoesEl) kpiEvasoesEl.textContent = evasoesRecomendadas;
+    if (kpiEvasoesEl) kpiEvasoesEl.textContent = String(evasoesRecomendadas);
 
     const countEl = document.getElementById('studentsCount');
     if (countEl) countEl.textContent = `${totalAlunos} registros exibidos`;
@@ -182,7 +357,10 @@
     const selTurma = document.getElementById('turmaFilter');
 
     if (selDocente) {
-      const docentes = [...new Set(alunos.map(a => a.nome_docente).filter(Boolean))].sort();
+      const docentes = [...new Set([
+        ...docentesOnlineCache,
+        ...alunos.map(a => a.nome_docente).filter(Boolean)
+      ])].sort();
       const currentVal = selDocente.value;
       selDocente.innerHTML = '<option value="todos">Todos os Docentes</option>' +
         docentes.map(d => `<option value="${d.toLowerCase()}">${d}</option>`).join('');
@@ -190,7 +368,10 @@
     }
 
     if (selTurma) {
-      const turmas = [...new Set(alunos.map(a => a.codigo_turma).filter(Boolean))].sort();
+      const turmas = [...new Set([
+        ...turmasOnlineCache,
+        ...alunos.map(a => a.codigo_turma).filter(Boolean)
+      ])].sort();
       const currentVal = selTurma.value;
       selTurma.innerHTML = '<option value="todas">Todas as Turmas</option>' +
         turmas.map(t => `<option value="${t.toLowerCase()}">${t}</option>`).join('');
@@ -457,28 +638,41 @@
     if (!currentEvasaoStudent) return;
     const motivoEl = document.getElementById('evasaoMotivoText');
     const motivo = motivoEl?.value || 'Recomendação formal pela Coordenação Pedagógica.';
+    const aluno = alunosGovernancaCache.find(a => a.id === currentEvasaoStudent);
+    const agoraIso = new Date().toISOString();
 
     const client = window.authService?.client;
-    if (client) {
+    if (client && aluno) {
       try {
         await client
           .from('alunos_governanca')
-          .update({
+          .upsert({
+            id: String(aluno.id),
+            turma_id: aluno.turma_id || null,
+            docente_id: aluno.docente_id || null,
+            nome_discente: aluno.nome_discente,
+            matricula: aluno.matricula || '000000',
+            codigo_turma: aluno.codigo_turma,
+            total_faltas: Number(aluno.total_faltas || 0),
+            carga_total: Number(aluno.carga_total || 100),
+            perc_faltas: Number(aluno.perc_faltas || 0),
+            faltas_ultima_impressao_docente: Number(aluno.faltas_ultima_impressao_docente || 0),
+            atestado_coordenacao: Boolean(aluno.atestado_coordenacao),
             status_evasao: 'recomendada_coordenacao',
             motivo_evasao: motivo,
-            recomendada_em: new Date().toISOString()
-          })
-          .eq('id', currentEvasaoStudent);
+            recomendada_em: agoraIso
+          }, { onConflict: 'id' });
+        aluno._persisted = true;
       } catch (e) {
         console.warn('[Coordenação] Falha ao atualizar Supabase:', e);
       }
     }
 
     // Atualizar no cache local
-    const aluno = alunosGovernancaCache.find(a => a.id === currentEvasaoStudent);
     if (aluno) {
       aluno.status_evasao = 'recomendada_coordenacao';
       aluno.motivo_evasao = motivo;
+      aluno.recomendada_em = agoraIso;
     }
 
     coordFecharModalEvasao();
@@ -540,24 +734,37 @@
    * Registro de atesto de acompanhamento pela coordenação
    */
   async function coordAtestarAluno(alunoId) {
+    const aluno = alunosGovernancaCache.find(a => a.id === alunoId);
+    const agoraIso = new Date().toISOString();
     const client = window.authService?.client;
-    if (client) {
+    if (client && aluno) {
       try {
         await client
           .from('alunos_governanca')
-          .update({
+          .upsert({
+            id: String(aluno.id),
+            turma_id: aluno.turma_id || null,
+            docente_id: aluno.docente_id || null,
+            nome_discente: aluno.nome_discente,
+            matricula: aluno.matricula || '000000',
+            codigo_turma: aluno.codigo_turma,
+            total_faltas: Number(aluno.total_faltas || 0),
+            carga_total: Number(aluno.carga_total || 100),
+            perc_faltas: Number(aluno.perc_faltas || 0),
+            faltas_ultima_impressao_docente: Number(aluno.faltas_ultima_impressao_docente || 0),
             atestado_coordenacao: true,
-            data_atestado_coordenacao: new Date().toISOString()
-          })
-          .eq('id', alunoId);
+            data_atestado_coordenacao: agoraIso,
+            status_evasao: aluno.status_evasao || 'ativo'
+          }, { onConflict: 'id' });
+        aluno._persisted = true;
       } catch (e) {
         console.warn('[Coordenação] Falha ao gravar atesto no Supabase:', e);
       }
     }
 
-    const aluno = alunosGovernancaCache.find(a => a.id === alunoId);
     if (aluno) {
       aluno.atestado_coordenacao = true;
+      aluno.data_atestado_coordenacao = agoraIso;
     }
 
     coordAtualizarMetricas(alunosGovernancaCache);

@@ -494,6 +494,9 @@ async function salvarTurmaSupabaseSeguro(userId, codTurma, nomeCurso, dadosCompl
       .limit(1);
 
     const existing = Array.isArray(existingRows) ? existingRows[0] : null;
+    let actionResult = null;
+    let turmaId = existing?.id || null;
+
     if (existing && existing.id) {
       const { error: updErr } = await client
         .from('turmas_docente')
@@ -506,7 +509,7 @@ async function salvarTurmaSupabaseSeguro(userId, codTurma, nomeCurso, dadosCompl
         .eq('id', existing.id);
 
       if (updErr) throw updErr;
-      return { success: true, action: 'updated' };
+      actionResult = { success: true, action: 'updated' };
     } else {
       const { error: insErr } = await client
         .from('turmas_docente')
@@ -520,8 +523,59 @@ async function salvarTurmaSupabaseSeguro(userId, codTurma, nomeCurso, dadosCompl
         });
 
       if (insErr) throw insErr;
-      return { success: true, action: 'inserted' };
+      actionResult = { success: true, action: 'inserted' };
     }
+
+    // Sincronizar discentes em alunos_governanca de forma não bloqueante
+    try {
+      const listaAlunos = Array.isArray(dadosCompletos?.ordemFisicaAlunos) && dadosCompletos.ordemFisicaAlunos.length > 0
+        ? dadosCompletos.ordemFisicaAlunos
+        : (Array.isArray(dadosCompletos?.alunos) ? dadosCompletos.alunos : []);
+
+      if (listaAlunos.length > 0) {
+        const cargaTotal = Number(dadosCompletos?.cargaHoraria || dadosCompletos?.cargaTotal || 100) || 100;
+        const faltasObj = dadosCompletos?.faltasPorAluno && typeof dadosCompletos.faltasPorAluno === 'object'
+          ? dadosCompletos.faltasPorAluno
+          : {};
+        const codSlug = String(codTurma).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'turma';
+        const rowsGov = listaAlunos
+          .map(n => String(n || '').trim())
+          .filter(Boolean)
+          .map(nomeDiscente => {
+            const norm = nomeDiscente.toLowerCase();
+            const rawFaltas = faltasObj[nomeDiscente];
+            const totalFaltas = typeof rawFaltas === 'number'
+              ? rawFaltas
+              : (rawFaltas && typeof rawFaltas === 'object'
+                ? Object.values(rawFaltas).reduce((acc, v) => acc + (Number(v) || 0), 0)
+                : 0);
+            const percFaltas = cargaTotal > 0
+              ? Number(Math.min(100, (totalFaltas / cargaTotal) * 100).toFixed(2))
+              : 0;
+            const alunoSlug = norm.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'aluno';
+            return {
+              id: `gov_${codSlug}_${userId}_${alunoSlug}`,
+              turma_id: turmaId,
+              codigo_turma: codTurma,
+              docente_id: userId,
+              nome_discente: nomeDiscente,
+              matricula: '000000',
+              total_faltas: totalFaltas,
+              carga_total: cargaTotal,
+              perc_faltas: percFaltas,
+              atualizado_em: nowIso
+            };
+          });
+
+        if (rowsGov.length > 0) {
+          await client.from('alunos_governanca').upsert(rowsGov, { onConflict: 'id' });
+        }
+      }
+    } catch (_) {
+      // Não bloqueia salvamento da turma se a sincronização auxiliar de governança falhar
+    }
+
+    return actionResult;
   } catch (err) {
     console.warn('[CloudSync] Erro na gravação do Supabase:', err);
     return { success: false, error: err };
