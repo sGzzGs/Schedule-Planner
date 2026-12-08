@@ -936,9 +936,17 @@ function renderResumoTurmasPage() {
       ? `${row.metrics.totalAlunos} (${row.metrics.evadidosCount} evad.)`
       : String(row.metrics.totalAlunos);
     const freqTxt = row.metrics.avgFreq !== null ? `${row.metrics.avgFreq.toFixed(1)}%` : "--";
-    const statusBadge = row.isArchived
-      ? '<span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #EFECE6; color: #6B4C3B;">Arquivada</span>'
-      : '<span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #E6F4EA; color: #2E6F40;">Ativa</span>';
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const isFinished = !row.isArchived && fim !== "-" && fim < todayStr;
+    let statusBadge;
+    if (row.isArchived) {
+      statusBadge = '<span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #EFECE6; color: #6B4C3B;">Arquivada</span>';
+    } else if (isFinished) {
+      statusBadge = '<span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #E8EEF5; color: #2B547E;">Finalizada</span>';
+    } else {
+      statusBadge = '<span style="padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #E6F4EA; color: #2E6F40;">Em andamento</span>';
+    }
 
     tr.innerHTML = `
       <td style="padding: 12px 14px;">
