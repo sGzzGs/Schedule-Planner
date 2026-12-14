@@ -186,5 +186,19 @@ describe("Regras Críticas de Compensação de Ausências (SENAI)", () => {
       expect(compFormatarHorasParaHHMM(12.5)).toBe("12:30");
       expect(compFormatarHorasParaHHMM(40)).toBe("40:00");
     });
+
+    it("não deve acumular desvio de 1 minuto (11h01) ao somar dias com 3.67h (3h40)", () => {
+      CompState.faltasPorAluno["Aluno Teste"] = {
+        "2026-03-02": 3.67,
+        "2026-03-03": 3.67,
+        "2026-03-04": 3.67
+      };
+      const { faltasAteHoje } = compCalcularFrequenciaAteHoje("Aluno Teste");
+      const valores = compCalcularValoresVariaveis("Aluno Teste");
+
+      expect(faltasAteHoje).toBe(11);
+      expect(compFormatarHorasParaHHMM(faltasAteHoje)).toBe("11:00");
+      expect(valores["total_horas_faltas"]).toBe("11h");
+    });
   });
 });

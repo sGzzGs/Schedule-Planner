@@ -545,9 +545,9 @@ async function salvarTurmaSupabaseSeguro(userId, codTurma, nomeCurso, dadosCompl
             const norm = nomeDiscente.toLowerCase();
             const rawFaltas = faltasObj[nomeDiscente];
             const totalFaltas = typeof rawFaltas === 'number'
-              ? rawFaltas
+              ? Math.round(rawFaltas * 60) / 60
               : (rawFaltas && typeof rawFaltas === 'object'
-                ? Object.values(rawFaltas).reduce((acc, v) => acc + (Number(v) || 0), 0)
+                ? Object.values(rawFaltas).reduce((acc, v) => acc + Math.round((Number(v) || 0) * 60), 0) / 60
                 : 0);
             const percFaltas = cargaTotal > 0
               ? Number(Math.min(100, (totalFaltas / cargaTotal) * 100).toFixed(2))
@@ -4339,7 +4339,9 @@ async function revalidateActiveTurmaFromCloud(force = false) {
           const obs = f.observacao || '';
 
           if (!CompState.faltasPorAluno[al]) CompState.faltasPorAluno[al] = {};
-          if (CompState.faltasPorAluno[al][dt] !== h) {
+          const atualMin = Math.round((Number(CompState.faltasPorAluno[al][dt]) || 0) * 60);
+          const remotoMin = Math.round(h * 60);
+          if (atualMin !== remotoMin) {
             CompState.faltasPorAluno[al][dt] = h;
             mudou = true;
           }

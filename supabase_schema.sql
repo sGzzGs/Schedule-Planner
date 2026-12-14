@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS public.frequencias_discente (
     docente_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
     aluno_nome TEXT NOT NULL,
     data_aula DATE NOT NULL,
-    horas_falta NUMERIC(4,2) DEFAULT 0.00,
+    horas_falta NUMERIC(6,4) DEFAULT 0.0000,
     observacao TEXT DEFAULT '',
     criado_em TIMESTAMPTZ DEFAULT NOW(),
     atualizado_em TIMESTAMPTZ DEFAULT NOW(),

@@ -169,7 +169,7 @@
         if (typeof rawFaltas === 'number') {
           totalFaltas = rawFaltas;
         } else if (rawFaltas && typeof rawFaltas === 'object') {
-          totalFaltas = Object.values(rawFaltas).reduce((acc, v) => acc + (Number(v) || 0), 0);
+          totalFaltas = Object.values(rawFaltas).reduce((acc, v) => acc + Math.round((Number(v) || 0) * 60), 0) / 60;
         }
         if (totalFaltas === 0 && horasFreq > 0) {
           totalFaltas = horasFreq;

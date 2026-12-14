@@ -882,6 +882,25 @@ function compMostrarToast(titulo, mensagem, tipo = 'success') {
 window.compMostrarToast = compMostrarToast;
 
 /**
+ * Soma horas de falta convertendo cada registro para minutos inteiros antes de totalizar.
+ * Evita desvios de arredondamento (ex: 3.67 * 3 = 11.01 -> 11h01) vindos de precisão decimal limitada.
+ * @param {string[]} dias
+ * @param {Record<string, number>} faltasMap
+ * @returns {number}
+ */
+function compSomarHorasPorMinuto(dias, faltasMap) {
+  if (!faltasMap || !Array.isArray(dias)) return 0;
+  let totalMin = 0;
+  for (const d of dias) {
+    const val = Number(faltasMap[d]) || 0;
+    if (val > 0) {
+      totalMin += Math.round(val * 60);
+    }
+  }
+  return totalMin / 60;
+}
+
+/**
  * Calcula as faltas acumuladas de um aluno até a data de referência "Hoje" simulada.
  * Apenas faltas de aulas ocorridas até 'hoje' são computadas.
  * @param {string} aluno
@@ -891,13 +910,8 @@ function compObterFaltasAteHoje(aluno) {
   if (!aluno || !CompState.faltasPorAluno[aluno]) return 0;
   const hojeIso = compObterDataHojeIso();
   const faltas = CompState.faltasPorAluno[aluno];
-  let tot = 0;
-  for (const d of CompState.diasLetivos) {
-    if (d <= hojeIso) {
-      tot += Number(faltas[d]) || 0;
-    }
-  }
-  return tot;
+  const diasAteHoje = (CompState.diasLetivos || []).filter(d => d <= hojeIso);
+  return compSomarHorasPorMinuto(diasAteHoje, faltas);
 }
 
 /**
@@ -3176,13 +3190,9 @@ function compCalcularValoresVariaveis(alunoNome) {
   valores['ch_aulas_dadas'] = `${aulasDadasHoras}h`;
 
   // 10. total_horas_faltas: soma estritamente sobre os DIAS LETIVOS VÁLIDOS do aluno ativo
-  let totalFaltasHoras = 0;
-  if (aluno && CompState.faltasPorAluno[aluno]) {
-    const faltas = CompState.faltasPorAluno[aluno];
-    for (const dKey of CompState.diasLetivos) {
-      totalFaltasHoras += Number(faltas[dKey]) || 0;
-    }
-  }
+  const totalFaltasHoras = (aluno && CompState.faltasPorAluno[aluno])
+    ? compSomarHorasPorMinuto(CompState.diasLetivos, CompState.faltasPorAluno[aluno])
+    : 0;
   valores['total_horas_faltas'] = `${totalFaltasHoras}h`;
 
   // 11. porcentagem_frequencia (divisão direta da assiduidade arredondada para baixo)
@@ -3567,7 +3577,7 @@ function compInicializarModalAula() {
       }
 
       if (val > 0) {
-        CompState.faltasPorAluno[aluno][isoDate] = Math.round(val * 100) / 100;
+        CompState.faltasPorAluno[aluno][isoDate] = Math.round(val * 60) / 60;
       } else {
         delete CompState.faltasPorAluno[aluno][isoDate];
       }
@@ -3783,7 +3793,7 @@ function compAbrirModalPersonalizarFalta(aluno, isoDate) {
     for (let f = 1; f <= totalSlots; f++) {
       let hVal = f * duracao1Aula;
       if (hVal > horasAula) hVal = horasAula;
-      hVal = Math.round(hVal * 100) / 100;
+      hVal = Math.round(hVal * 60) / 60;
 
       const isFActive = Math.abs(faltasAluno - hVal) < 0.05;
       const btnF = document.createElement('button');
@@ -4563,12 +4573,8 @@ function compRenderizarModoTabela(alunos, dias, chTotal) {
 
     // Cálculo consolidado de faltas e frequência do discente até a data de hoje (A1)
     const dataHojeIso = compObterDataHojeIso();
-    let totalFaltasConsolidado = 0;
-    for (const dKey of (CompState.diasLetivos || [])) {
-      if (dKey <= dataHojeIso) {
-        totalFaltasConsolidado += Number(faltas[dKey]) || 0;
-      }
-    }
+    const diasAteHoje = (CompState.diasLetivos || []).filter(dKey => dKey <= dataHojeIso);
+    const totalFaltasConsolidado = compSomarHorasPorMinuto(diasAteHoje, faltas);
     const freq = Math.max(0, Math.floor(((chTotal - totalFaltasConsolidado) / chTotal) * 100));
     const pctFaltas = Math.min(100, Math.round((totalFaltasConsolidado / chTotal) * 100));
     const flagStatus = compObterStatusFlagAluno(al, chTotal);
