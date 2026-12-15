@@ -354,6 +354,12 @@ const CompState = {
   /** @type {string|null} Data de teste simulada ("Hoje") em formato aaaa-mm-dd */
   dataSimuladaHoje: null,
 
+  /** @type {boolean} Indica se o Modo Teste (simulação sem persistência) está ativo */
+  modoTesteAtivo: false,
+
+  /** @type {Object|null} Snapshot dos dados reais antes de entrar no Modo Teste */
+  modoTesteSnapshot: null,
+
   /** @type {number} Porcentagem limite de falta para flagar compensação (padrão: 10% de faltas / <=90% presença) */
   thresholdFaltaFlag: 10,
 
@@ -487,6 +493,14 @@ function compSincronizarAbaMae() {
 
   // Se houver troca de turma (ou primeira inicialização)
   if (CompState.ultimaTurmaCarregada !== novaTurma) {
+    // Se estava em Modo Teste, descarta alterações simuladas antes de trocar de turma
+    if (CompState.modoTesteAtivo) {
+      CompState.modoTesteAtivo = false;
+      CompState.modoTesteSnapshot = null;
+      CompState.dataSimuladaHoje = null;
+      compAplicarVisualModoTeste(false);
+    }
+
     const bancoTurmas = carregarBancoTurmas();
 
     // 1. Salva os dados da turma que estava ativa anteriormente antes de trocar
@@ -2839,13 +2853,12 @@ async function compImprimirTodosHoje() {
  * @param {-1|1} delta
  */
 function compNavegarDataSimulada(delta) {
-  const atual = compObterDataHojeIso();
-  const now = new Date();
-  const hojeRealIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-  if (delta > 0 && atual >= hojeRealIso) {
-    compMostrarToast('Limite da Chamada', 'A chamada está travada na data de hoje.', 'info');
+  if (!CompState.modoTesteAtivo) {
+    compMostrarToast('Data Travada em Hoje', 'Ative o botão "Teste" à esquerda da data para simular datas passadas ou futuras.', 'info');
     return;
   }
+
+  const atual = compObterDataHojeIso();
   const dias = CompState.diasLetivos;
 
   if (dias.length > 0) {
@@ -2854,20 +2867,14 @@ function compNavegarDataSimulada(delta) {
     if (idx !== -1) {
       const nextIdx = idx + delta;
       if (nextIdx >= 0 && nextIdx < dias.length) {
-        if (dias[nextIdx] > hojeRealIso) {
-          compMostrarToast('Limite da Chamada', 'A chamada está travada na data de hoje.', 'info');
-          return;
-        }
         compDefinirDataSimulada(dias[nextIdx]);
         return;
       }
     } else {
       // Procura primeiro dia letivo maior ou menor
       if (delta > 0) {
-        const prox = dias.find(d => d > atual && d <= hojeRealIso);
+        const prox = dias.find(d => d > atual);
         if (prox) { compDefinirDataSimulada(prox); return; }
-        compMostrarToast('Limite da Chamada', 'A chamada está travada na data de hoje.', 'info');
-        return;
       } else {
         const rev = [...dias].reverse();
         const ant = rev.find(d => d < atual);
@@ -2880,11 +2887,7 @@ function compNavegarDataSimulada(delta) {
   const [y, m, d] = atual.split('-').map(Number);
   const dateObj = new Date(y, m - 1, d);
   dateObj.setDate(dateObj.getDate() + delta);
-  const novaIso = dateObj.toISOString().slice(0, 10);
-  if (delta > 0 && novaIso > hojeRealIso) {
-    compMostrarToast('Limite da Chamada', 'A chamada está travada na data de hoje.', 'info');
-    return;
-  }
+  const novaIso = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
   compDefinirDataSimulada(novaIso);
 }
 
@@ -2902,6 +2905,16 @@ function compDefinirDataSimulada(isoDate) {
 }
 
 /**
+ * Atualiza a data simulada a partir da digitação/seleção direta no campo de data do Modo Teste.
+ * @param {string} valorIso
+ */
+function compAlterarDataSimuladaInput(valorIso) {
+  if (!CompState.modoTesteAtivo) return;
+  if (!valorIso || !/^\d{4}-\d{2}-\d{2}$/.test(valorIso)) return;
+  compDefinirDataSimulada(valorIso);
+}
+
+/**
  * Restaura a data de teste simulada para o "Hoje Real" da máquina.
  */
 function compResetarDataSimuladaHoje() {
@@ -2910,6 +2923,118 @@ function compResetarDataSimuladaHoje() {
   compRenderizarDiario();
   compRenderizarVariaveis();
   compMostrarToast('Data Atualizada', `Data de referência restaurada para Hoje Real (${compIsoToDDMMAAAA(compObterDataHojeIso())}).`, 'info');
+}
+
+/**
+ * Cria um snapshot profundo dos dados mutáveis da turma para restaurar ao sair do Modo Teste.
+ */
+function compClonarEstadoModoTeste() {
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  return {
+    alunos: clone(CompState.alunos || []),
+    ordemFisicaAlunos: clone(CompState.ordemFisicaAlunos || []),
+    subViewDiario: CompState.subViewDiario || 'compensacao',
+    faltasPorAluno: clone(CompState.faltasPorAluno || {}),
+    overrides: clone(CompState.overrides || {}),
+    observacoesPorDia: clone(CompState.observacoesPorDia || {}),
+    anotacoesDiario: typeof CompState.anotacoesDiario === 'string' ? CompState.anotacoesDiario : '',
+    anotacoesDiarioUpdatedAt: typeof CompState.anotacoesDiarioUpdatedAt === 'string' ? CompState.anotacoesDiarioUpdatedAt : '',
+    manualFlagAlunos: clone(CompState.manualFlagAlunos || {}),
+    evadidosPorAluno: clone(CompState.evadidosPorAluno || {}),
+    coordenacao: clone(CompState.coordenacao || { desbloqueada: false, dataExtenso: '' }),
+    coordenacaoPorAluno: clone(CompState.coordenacaoPorAluno || {}),
+    conteudoProgramaticoPorDia: clone(CompState.conteudoProgramaticoPorDia || {}),
+    ultimasFaltasImpressas: clone(CompState.ultimasFaltasImpressas || {})
+  };
+}
+
+/**
+ * Restaura os dados reais do snapshot após confirmar saída do Modo Teste.
+ */
+function compRestaurarEstadoModoTeste(snapshot) {
+  if (!snapshot) return;
+  CompState.alunos = snapshot.alunos || [];
+  CompState.ordemFisicaAlunos = snapshot.ordemFisicaAlunos || [];
+  CompState.subViewDiario = snapshot.subViewDiario || 'compensacao';
+  CompState.faltasPorAluno = snapshot.faltasPorAluno || {};
+  CompState.overrides = snapshot.overrides || {};
+  CompState.observacoesPorDia = snapshot.observacoesPorDia || {};
+  CompState.anotacoesDiario = snapshot.anotacoesDiario || '';
+  CompState.anotacoesDiarioUpdatedAt = snapshot.anotacoesDiarioUpdatedAt || '';
+  CompState.manualFlagAlunos = snapshot.manualFlagAlunos || {};
+  CompState.evadidosPorAluno = snapshot.evadidosPorAluno || {};
+  CompState.coordenacao = snapshot.coordenacao || { desbloqueada: false, dataExtenso: '' };
+  CompState.coordenacaoPorAluno = snapshot.coordenacaoPorAluno || {};
+  CompState.conteudoProgramaticoPorDia = snapshot.conteudoProgramaticoPorDia || {};
+  CompState.ultimasFaltasImpressas = snapshot.ultimasFaltasImpressas || {};
+}
+
+/**
+ * Aplica ou remove a classe visual de Modo Teste no contêiner do Diário.
+ */
+function compAplicarVisualModoTeste(ativo) {
+  const tab = document.getElementById('tab-compensacao');
+  if (tab) {
+    tab.classList.toggle('comp-test-mode', !!ativo);
+  }
+}
+
+/**
+ * Alterna o Modo Teste: ao ativar exibe toast breve; ao desativar abre popup de confirmação.
+ */
+function compToggleModoTeste() {
+  if (!CompState.modoTesteAtivo) {
+    CompState.modoTesteSnapshot = compClonarEstadoModoTeste();
+    CompState.modoTesteAtivo = true;
+    compAplicarVisualModoTeste(true);
+    compRenderizarDiario();
+    compRenderizarVariaveis();
+    compMostrarToast(
+      'Modo Teste Ativo',
+      'Altere a data livremente para simular cenários. Nenhuma alteração será salva.',
+      'info'
+    );
+    return;
+  }
+
+  const modal = document.getElementById('comp-modal-modo-teste-confirm');
+  if (modal) {
+    modal.style.display = 'flex';
+  } else {
+    compConfirmarDesativarModoTeste();
+  }
+}
+
+function compFecharModalModoTeste() {
+  const modal = document.getElementById('comp-modal-modo-teste-confirm');
+  if (modal) modal.style.display = 'none';
+}
+
+function compConfirmarDesativarModoTeste() {
+  compFecharModalModoTeste();
+  if (CompState.modoTesteSnapshot) {
+    compRestaurarEstadoModoTeste(CompState.modoTesteSnapshot);
+  }
+  CompState.modoTesteSnapshot = null;
+  CompState.modoTesteAtivo = false;
+  CompState.dataSimuladaHoje = null;
+  CompState.mesNavegacao = compObterDataHojeIso().slice(0, 7);
+  compAplicarVisualModoTeste(false);
+  compRenderizarDiario();
+  compRenderizarVariaveis();
+  compMostrarToast(
+    'Modo Teste Desativado',
+    'Alterações simuladas descartadas. Os dados reais foram restaurados.',
+    'info'
+  );
+}
+
+if (typeof window !== 'undefined') {
+  window.compNavegarDataSimulada = compNavegarDataSimulada;
+  window.compAlterarDataSimuladaInput = compAlterarDataSimuladaInput;
+  window.compToggleModoTeste = compToggleModoTeste;
+  window.compFecharModalModoTeste = compFecharModalModoTeste;
+  window.compConfirmarDesativarModoTeste = compConfirmarDesativarModoTeste;
 }
 
 // ==========================================================================
@@ -3970,8 +4095,11 @@ function compRenderizarDiario() {
     return freq < 90 || al === alunoAtivo;
   });
 
-  // Garante que o dia atual seja sempre hoje
-  CompState.dataSimuladaHoje = null;
+  // Garante que o dia atual seja sempre hoje quando fora do Modo Teste
+  if (!CompState.modoTesteAtivo) {
+    CompState.dataSimuladaHoje = null;
+  }
+  compAplicarVisualModoTeste(CompState.modoTesteAtivo);
   const dataHojeIso = compObterDataHojeIso();
   const dataHojeBR = compIsoToDDMMAAAA(dataHojeIso);
 
@@ -3985,6 +4113,18 @@ function compRenderizarDiario() {
       <div class="stitch-filter-inner">
         <!-- Left Nav: Date & Month controls -->
         <div class="stitch-filter-left">
+          <!-- Botão Dedicado de Modo Teste -->
+          <button
+            type="button"
+            id="comp-btn-modo-teste"
+            class="stitch-test-mode-btn${CompState.modoTesteAtivo ? ' is-active' : ''}"
+            onclick="compToggleModoTeste()"
+            aria-pressed="${CompState.modoTesteAtivo ? 'true' : 'false'}"
+            title="${CompState.modoTesteAtivo ? 'Desativar Modo Teste (descartar alterações simuladas)' : 'Ativar Modo Teste para simular outras datas sem salvar'}"
+          >
+            <span>Teste</span>
+          </button>
+
           <!-- Specific Date Navigator Pill -->
           <div class="stitch-pill-control">
             <button aria-label="Dia anterior" class="stitch-pill-arrow-btn" onclick="compNavegarDataSimulada(-1)" type="button">
@@ -3992,7 +4132,9 @@ function compRenderizarDiario() {
             </button>
             <div class="stitch-pill-date-display">
               <i class="fa-regular fa-calendar-check"></i>
-              <span>${dataHojeBR}</span>
+              ${CompState.modoTesteAtivo
+                ? `<input type="date" id="comp-input-data-simulada" class="stitch-pill-date-input" value="${dataHojeIso}" onchange="compAlterarDataSimuladaInput(this.value)" aria-label="Digitar data simulada" title="Digite ou selecione a data simulada" />`
+                : `<span>${dataHojeBR}</span>`}
             </div>
             <button aria-label="Próximo dia" class="stitch-pill-arrow-btn" onclick="compNavegarDataSimulada(1)" type="button">
               <i class="fa-solid fa-chevron-right"></i>
@@ -5000,6 +5142,7 @@ function compAlternarSubViewDiario(subView) {
 }
 
 function compSalvarTurmaAtualStorage(options = {}) {
+  if (CompState.modoTesteAtivo) return;
   const turmaAtual = CompState.turmaInfo.turma || document.getElementById('codigoTurma')?.value?.trim() || '_TURMA_GERAL_';
   try {
     const storageKey = getCompStorageKey();
