@@ -772,6 +772,61 @@ function populatePresetDropdown() {
   const archivedKeys = rawKeys.filter((k) => Boolean(saved[k]?._archived));
   const orderedKeys = [...activeKeys, ...archivedKeys];
 
+  if (menuEl) {
+    menuEl.innerHTML = "";
+
+    // Barra de ações no topo do dropdown (sem legendas, apenas ícones com popover)
+    const actionsBar = document.createElement("div");
+    actionsBar.className = "stitch-dropdown-actions-bar";
+
+    const createActionBtn = (id, title, desc, svgHtml, onClick) => {
+      const wrap = document.createElement("div");
+      wrap.className = "stitch-dropdown-action-wrap";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = id;
+      btn.className = "stitch-dropdown-action-btn";
+      btn.setAttribute("aria-label", `${title}: ${desc}`);
+      btn.innerHTML = svgHtml;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onClick();
+      });
+
+      const popover = document.createElement("div");
+      popover.className = "stitch-dropdown-action-popover";
+      popover.setAttribute("role", "tooltip");
+      popover.innerHTML = `<strong>${title}</strong>${desc}`;
+
+      wrap.appendChild(btn);
+      wrap.appendChild(popover);
+      return wrap;
+    };
+
+    actionsBar.appendChild(
+      createActionBtn(
+        "btn-nova-turma-zero",
+        "Nova turma do zero",
+        "Limpa os dados da turma e mantém apenas Escola e Coordenador.",
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>',
+        () => createNewTurma({ fromCurrent: false })
+      )
+    );
+
+    actionsBar.appendChild(
+      createActionBtn(
+        "btn-nova-turma-atual",
+        "Criar a partir da atual",
+        "Mantém Escola, Coordenador, Docente, Horário e Dias da semana (sem alunos).",
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>',
+        () => createNewTurma({ fromCurrent: true })
+      )
+    );
+
+    menuEl.appendChild(actionsBar);
+  }
+
   if (orderedKeys.length === 0) {
     const opt = document.createElement("option");
     opt.value = "";
@@ -779,7 +834,12 @@ function populatePresetDropdown() {
     select.appendChild(opt);
     if (labelEl) labelEl.textContent = "-- Nenhum modelo salvo --";
     if (menuEl) {
-      menuEl.innerHTML = '<div class="stitch-dropdown-item" style="cursor:default;opacity:0.6;">Nenhum modelo salvo</div>';
+      const emptyEl = document.createElement("div");
+      emptyEl.className = "stitch-dropdown-item";
+      emptyEl.style.cursor = "default";
+      emptyEl.style.opacity = "0.6";
+      emptyEl.textContent = "Nenhum modelo salvo";
+      menuEl.appendChild(emptyEl);
     }
     return;
   }
@@ -803,7 +863,6 @@ function populatePresetDropdown() {
   }
 
   if (menuEl) {
-    menuEl.innerHTML = "";
     const renderItem = (key, isArchived) => {
       const item = document.createElement("div");
       item.className = "stitch-dropdown-item" +
@@ -1320,6 +1379,18 @@ function fillFormData(data) {
       const d = Number(btn.dataset.day);
       btn.classList.toggle("active", currentDays.includes(d));
     });
+  }
+
+  const almocoEl = document.getElementById("almocoCheck");
+  const totalMinLoaded = isValidTimeFormat(data.horasPorDia) ? timeToMinutes(data.horasPorDia) : 0;
+  const shouldAuto = currentDays.includes(6) || totalMinLoaded > 420;
+  if (data.incluiAlmoco !== undefined) {
+    const loadedAlmoco = Boolean(data.incluiAlmoco);
+    if (almocoEl) almocoEl.checked = loadedAlmoco;
+    almocoManualOverride = (loadedAlmoco !== shouldAuto);
+  } else {
+    almocoManualOverride = false;
+    if (almocoEl) almocoEl.checked = shouldAuto;
   }
 
   // Restaura ajustes manuais de datas se presentes
@@ -1958,12 +2029,68 @@ function isValidTimeFormat(timeStr) {
   return /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(timeStr ? timeStr.trim() : "");
 }
 
+let almocoManualOverride = false;
+
+function isAlmocoChecked() {
+  return Boolean(document.getElementById("almocoCheck")?.checked);
+}
+
+function getAlmocoOffsetMinutes() {
+  return isAlmocoChecked() ? 60 : 0;
+}
+
+/**
+ * Avalia a regra automática do checkbox de almoço:
+ * ativo por padrão quando Sábado está selecionado ou Total/dia > 07:00 (420 min),
+ * respeitando alterações manuais do usuário.
+ * @param {number} totalMin
+ * @returns {boolean} true se o estado do checkbox mudou
+ */
+function applyAutoAlmocoRule(totalMin = 0) {
+  const almocoEl = document.getElementById("almocoCheck");
+  if (!almocoEl || almocoManualOverride) return false;
+  const shouldCheck = currentDays.includes(6) || totalMin > 420;
+  if (almocoEl.checked !== shouldCheck) {
+    almocoEl.checked = shouldCheck;
+    return true;
+  }
+  return false;
+}
+
+function syncAlmocoStateFromData(data) {
+  const almocoEl = document.getElementById("almocoCheck");
+  const totalMin = isValidTimeFormat(data?.horasPorDia) ? timeToMinutes(data.horasPorDia) : 0;
+  const shouldAuto = currentDays.includes(6) || totalMin > 420;
+  if (data && data.incluiAlmoco !== undefined) {
+    const loadedAlmoco = Boolean(data.incluiAlmoco);
+    if (almocoEl) almocoEl.checked = loadedAlmoco;
+    almocoManualOverride = (loadedAlmoco !== shouldAuto);
+  } else {
+    almocoManualOverride = false;
+    if (almocoEl) almocoEl.checked = shouldAuto;
+  }
+}
+
+function updateHorasPorAulaFromTotalAndAulas() {
+  const hd = document.getElementById("horasPorDia")?.value;
+  const adVal = document.getElementById("aulasPorDia")?.value;
+  const haEl = document.getElementById("horasPorAula");
+  if (!haEl || !isValidTimeFormat(hd) || !adVal || adVal.trim() === "") return;
+
+  const totalMin = timeToMinutes(hd);
+  const qtd = parseInt(adVal, 10);
+  if (totalMin <= 0 || isNaN(qtd) || qtd <= 0) return;
+
+  const minAula = Math.round(totalMin / qtd);
+  if (minAula > 0) {
+    haEl.value = minutesToHHMM(minAula);
+  }
+}
+
 function calculateDurationFromStartEnd() {
   const hi = document.getElementById("horaInicio")?.value;
   const hf = document.getElementById("horaFim")?.value;
   const hd = document.getElementById("horasPorDia");
-  const ha = document.getElementById("horasPorAula");
-  const ad = document.getElementById("aulasPorDia");
   if (!hd || !isValidTimeFormat(hi) || !isValidTimeFormat(hf)) return;
 
   const startMin = timeToMinutes(hi);
@@ -1972,39 +2099,38 @@ function calculateDurationFromStartEnd() {
   if (diffMin <= 0) {
     diffMin += 1440;
   }
-  if (diffMin > 0) {
-    hd.value = minutesToHHMM(diffMin);
-    // Ajusta aulasPorDia ou horasPorAula para manter coerência
-    const minAula = ha && isValidTimeFormat(ha.value) ? timeToMinutes(ha.value) : 60;
-    if (ad && minAula > 0) {
-      const qtdAulas = Math.round(diffMin / minAula);
-      if (qtdAulas > 0) ad.value = String(qtdAulas);
-    }
+  if (diffMin <= 0) return;
+
+  const almocoOffset = (isAlmocoChecked() && diffMin > 60) ? 60 : 0;
+  let effectiveMin = diffMin - almocoOffset;
+
+  if (applyAutoAlmocoRule(effectiveMin)) {
+    const newOffset = (isAlmocoChecked() && diffMin > 60) ? 60 : 0;
+    effectiveMin = diffMin - newOffset;
   }
+
+  hd.value = minutesToHHMM(effectiveMin);
+  updateHorasPorAulaFromTotalAndAulas();
 }
 
 function calculateEndFromStartAndDuration() {
   const hi = document.getElementById("horaInicio")?.value;
   const hd = document.getElementById("horasPorDia")?.value;
   const hf = document.getElementById("horaFim");
-  const ha = document.getElementById("horasPorAula");
-  const ad = document.getElementById("aulasPorDia");
   if (!isValidTimeFormat(hd)) return;
 
   const durMin = timeToMinutes(hd);
-  if (durMin > 0 && isValidTimeFormat(hi) && hf) {
+  if (durMin <= 0) return;
+
+  applyAutoAlmocoRule(durMin);
+
+  if (isValidTimeFormat(hi) && hf) {
     const startMin = timeToMinutes(hi);
-    const endMin = (startMin + durMin) % 1440;
+    const endMin = (startMin + durMin + getAlmocoOffsetMinutes()) % 1440;
     hf.value = minutesToHHMM(endMin);
   }
 
-  // Sincroniza aulasPorDia mantendo a coerência com horasPorAula (apenas se não estiver sendo editado)
-  const minAula = ha && isValidTimeFormat(ha.value) ? timeToMinutes(ha.value) : 60;
-  const isEditingAd = ad && document.activeElement === ad;
-  if (!isEditingAd && ad && minAula > 0 && durMin > 0) {
-    const qtdCalc = Math.round(durMin / minAula);
-    if (qtdCalc > 0) ad.value = String(qtdCalc);
-  }
+  updateHorasPorAulaFromTotalAndAulas();
 }
 
 function calculateHorasPorDiaFromAulaAndQtd() {
@@ -2015,7 +2141,6 @@ function calculateHorasPorDiaFromAulaAndQtd() {
   if (!hd || !ha || !isValidTimeFormat(ha)) return;
 
   if (!adVal || adVal.trim() === "") {
-    // Permite que o campo fique vazio temporariamente enquanto o usuário digita
     return;
   }
 
@@ -2025,12 +2150,13 @@ function calculateHorasPorDiaFromAulaAndQtd() {
 
   const totalMin = Math.round(minAula * qtd);
   if (totalMin > 0) {
+    applyAutoAlmocoRule(totalMin);
     hd.value = minutesToHHMM(totalMin);
     const hi = document.getElementById("horaInicio")?.value;
     const hf = document.getElementById("horaFim");
     if (isValidTimeFormat(hi) && hf) {
       const startMin = timeToMinutes(hi);
-      const endMin = (startMin + totalMin) % 1440;
+      const endMin = (startMin + totalMin + getAlmocoOffsetMinutes()) % 1440;
       hf.value = minutesToHHMM(endMin);
     }
   }
@@ -3186,6 +3312,7 @@ function getFormData() {
     horasPorAula: document.getElementById("horasPorAula")?.value || "01:00",
     aulasPorDia: parseInt(document.getElementById("aulasPorDia")?.value, 10) || 4,
     horasPorDia: document.getElementById("horasPorDia")?.value || "04:00",
+    incluiAlmoco: isAlmocoChecked(),
     dataInicioStr: document.getElementById("dataInicioStr")?.value || "2026-04-14",
     diasSemana: [...currentDays],
     manualDateOverrides: { ...manualDateOverrides },
@@ -3349,6 +3476,8 @@ function applyPreset(presetKey) {
     btn.classList.toggle("active", currentDays.includes(d));
   });
 
+  syncAlmocoStateFromData(p);
+
   if (p.manualDateOverrides && typeof p.manualDateOverrides === "object") {
     manualDateOverrides = { ...p.manualDateOverrides };
   } else {
@@ -3374,6 +3503,85 @@ function applyPreset(presetKey) {
   // Recalcula do zero para o novo preset
   updatePreview(false);
 }
+
+/**
+ * Cria uma nova turma limpa (do zero ou herdando docente, horário e dias da atual),
+ * sem carregar alunos, faltas ou conteúdos da turma anterior.
+ * @param {{ fromCurrent?: boolean }} [options]
+ */
+function createNewTurma({ fromCurrent = false } = {}) {
+  const getVal = (id) => document.getElementById(id)?.value || "";
+  const escolaAtual = getVal("escola");
+  const coordenadorAtual = getVal("coordenador");
+
+  const snapshotAtual = fromCurrent
+    ? {
+        docente: getVal("docente"),
+        turno: getVal("turno"),
+        horaInicio: getVal("horaInicio"),
+        horaFim: getVal("horaFim"),
+        horasPorAula: getVal("horasPorAula"),
+        aulasPorDia: getVal("aulasPorDia"),
+        horasPorDia: getVal("horasPorDia"),
+        incluiAlmoco: isAlmocoChecked(),
+        manualOverride: almocoManualOverride,
+        diasSemana: [...currentDays]
+      }
+    : null;
+
+  // Limpa integralmente os dados de discentes em memória para a nova turma
+  if (typeof CompState !== "undefined") {
+    CompState.alunos = [];
+    CompState.ordemFisicaAlunos = [];
+    CompState.faltasPorAluno = {};
+    CompState.overrides = {};
+    CompState.observacoesPorDia = {};
+    CompState.manualFlagAlunos = {};
+    CompState.evadidosPorAluno = {};
+    CompState.coordenacaoPorAluno = {};
+    CompState.conteudoProgramaticoPorDia = {};
+  }
+
+  resetFormToEmpty();
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val !== undefined ? val : "";
+  };
+
+  setVal("escola", escolaAtual);
+  setVal("coordenador", coordenadorAtual);
+
+  if (snapshotAtual) {
+    setVal("docente", snapshotAtual.docente);
+    if (snapshotAtual.turno) setVal("turno", snapshotAtual.turno);
+    setVal("horaInicio", snapshotAtual.horaInicio);
+    setVal("horaFim", snapshotAtual.horaFim);
+    setVal("horasPorAula", snapshotAtual.horasPorAula);
+    setVal("aulasPorDia", snapshotAtual.aulasPorDia);
+    setVal("horasPorDia", snapshotAtual.horasPorDia);
+
+    currentDays = [...snapshotAtual.diasSemana];
+    document.querySelectorAll(".day-btn").forEach((btn) => {
+      const d = Number(btn.dataset.day);
+      btn.classList.toggle("active", currentDays.includes(d));
+    });
+
+    const almocoEl = document.getElementById("almocoCheck");
+    if (almocoEl) almocoEl.checked = snapshotAtual.incluiAlmoco;
+    almocoManualOverride = snapshotAtual.manualOverride;
+  }
+
+  const labelEl = document.getElementById("presetDropdownLabel");
+  if (labelEl) labelEl.textContent = "-- Nova turma --";
+
+  closePresetDropdown();
+  updatePreview(false);
+
+  const codInput = document.getElementById("codigoTurma");
+  if (codInput) codInput.focus();
+}
+window.createNewTurma = createNewTurma;
 
 // 10. SISTEMA DE GERENCIAMENTO DE TEMAS (Creme/Solarized, Branco/Claro, Dark/Conforto Visual)
 function applyTheme(theme) {
@@ -3646,23 +3854,33 @@ document.addEventListener("DOMContentLoaded", () => {
       let val = e.target.value.replace(/\D/g, "");
       if (val.length > 2) val = val.slice(0, 2);
       if (e.target.value !== val) e.target.value = val;
-      if (val !== "") {
+      if (val !== "" && parseInt(val, 10) > 0) {
         calculateHorasPorDiaFromAulaAndQtd();
         updatePreview(true);
       }
     });
 
-    const resetIfEmpty = (e) => {
-      let val = e.target.value.trim();
-      if (!val || parseInt(val, 10) <= 0) {
-        e.target.value = "4";
+    ad.addEventListener("change", (e) => {
+      const val = e.target.value.trim();
+      if (val !== "" && parseInt(val, 10) > 0) {
+        calculateHorasPorDiaFromAulaAndQtd();
+        updatePreview(true);
       }
-      calculateHorasPorDiaFromAulaAndQtd();
-      updatePreview(true);
-    };
+    });
+  }
 
-    ad.addEventListener("blur", resetIfEmpty);
-    ad.addEventListener("change", resetIfEmpty);
+  const almocoEl = document.getElementById("almocoCheck");
+  if (almocoEl) {
+    almocoEl.addEventListener("change", () => {
+      almocoManualOverride = true;
+      const hdVal = document.getElementById("horasPorDia")?.value;
+      if (isValidTimeFormat(hdVal)) {
+        calculateEndFromStartAndDuration();
+      } else {
+        calculateDurationFromStartEnd();
+      }
+      updatePreview(true);
+    });
   }
 
   // 3. Vincular Botões de Dias da Semana
@@ -3686,6 +3904,14 @@ document.addEventListener("DOMContentLoaded", () => {
         const bd = Number(b.dataset.day);
         b.classList.toggle("active", currentDays.includes(bd));
       });
+
+      const hdVal = document.getElementById("horasPorDia")?.value;
+      const totalMin = isValidTimeFormat(hdVal) ? timeToMinutes(hdVal) : 0;
+      if (applyAutoAlmocoRule(totalMin)) {
+        if (totalMin > 0) {
+          calculateEndFromStartAndDuration();
+        }
+      }
 
       updatePreview(true);
     });
@@ -3879,6 +4105,10 @@ function resetFormToEmpty() {
   setVal("horasPorDia", "");
   setVal("dataInicioStr", "");
 
+  almocoManualOverride = false;
+  const almocoEl = document.getElementById("almocoCheck");
+  if (almocoEl) almocoEl.checked = false;
+
   const presetSelect = document.getElementById("presetSelect");
   if (presetSelect) presetSelect.value = "";
 
@@ -3903,6 +4133,85 @@ function resetFormToEmpty() {
 
   updatePreview(false);
 }
+
+/**
+ * Cria uma nova turma limpa (do zero ou herdando docente, horário e dias da atual),
+ * sem carregar alunos, faltas ou conteúdos da turma anterior.
+ * @param {{ fromCurrent?: boolean }} [options]
+ */
+function createNewTurma({ fromCurrent = false } = {}) {
+  const getVal = (id) => document.getElementById(id)?.value || "";
+  const escolaAtual = getVal("escola");
+  const coordenadorAtual = getVal("coordenador");
+
+  const snapshotAtual = fromCurrent
+    ? {
+        docente: getVal("docente"),
+        turno: getVal("turno"),
+        horaInicio: getVal("horaInicio"),
+        horaFim: getVal("horaFim"),
+        horasPorAula: getVal("horasPorAula"),
+        aulasPorDia: getVal("aulasPorDia"),
+        horasPorDia: getVal("horasPorDia"),
+        incluiAlmoco: isAlmocoChecked(),
+        manualOverride: almocoManualOverride,
+        diasSemana: [...currentDays]
+      }
+    : null;
+
+  // Limpa integralmente os dados de discentes em memória para a nova turma
+  if (typeof CompState !== "undefined") {
+    CompState.alunos = [];
+    CompState.ordemFisicaAlunos = [];
+    CompState.faltasPorAluno = {};
+    CompState.overrides = {};
+    CompState.observacoesPorDia = {};
+    CompState.manualFlagAlunos = {};
+    CompState.evadidosPorAluno = {};
+    CompState.coordenacaoPorAluno = {};
+    CompState.conteudoProgramaticoPorDia = {};
+  }
+
+  resetFormToEmpty();
+
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val !== undefined ? val : "";
+  };
+
+  setVal("escola", escolaAtual);
+  setVal("coordenador", coordenadorAtual);
+
+  if (snapshotAtual) {
+    setVal("docente", snapshotAtual.docente);
+    if (snapshotAtual.turno) setVal("turno", snapshotAtual.turno);
+    setVal("horaInicio", snapshotAtual.horaInicio);
+    setVal("horaFim", snapshotAtual.horaFim);
+    setVal("horasPorAula", snapshotAtual.horasPorAula);
+    setVal("aulasPorDia", snapshotAtual.aulasPorDia);
+    setVal("horasPorDia", snapshotAtual.horasPorDia);
+
+    currentDays = [...snapshotAtual.diasSemana];
+    document.querySelectorAll(".day-btn").forEach((btn) => {
+      const d = Number(btn.dataset.day);
+      btn.classList.toggle("active", currentDays.includes(d));
+    });
+
+    const almocoEl = document.getElementById("almocoCheck");
+    if (almocoEl) almocoEl.checked = snapshotAtual.incluiAlmoco;
+    almocoManualOverride = snapshotAtual.manualOverride;
+  }
+
+  const labelEl = document.getElementById("presetDropdownLabel");
+  if (labelEl) labelEl.textContent = "-- Nova turma --";
+
+  closePresetDropdown();
+  updatePreview(false);
+
+  const codInput = document.getElementById("codigoTurma");
+  if (codInput) codInput.focus();
+}
+window.createNewTurma = createNewTurma;
 
 // ==========================================================================
 // GERENCIADOR DE AJUSTES MANUAIS DE DATAS (+ ADIÇÃO E - REMOÇÃO)
