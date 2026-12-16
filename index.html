@@ -435,9 +435,12 @@
               <label class="stitch-field-label-sm" for="aulasPorDia">Aulas/Dia</label>
               <div class="stitch-aulas-almoco-group">
                 <input type="text" id="aulasPorDia" class="stitch-input stitch-input-aulas-compact" style="text-align: center; font-weight: 700;" value="4">
-                <label class="stitch-almoco-check-wrap" for="almocoCheck" title="Desconta 01:00 de intervalo de almoço entre Hora Início e Hora Fim">
+                <label class="stitch-almoco-check-wrap" for="almocoCheck" aria-label="Almoço (1h)">
                   <input type="checkbox" id="almocoCheck" class="stitch-almoco-checkbox">
-                  <span class="stitch-almoco-label">Almoço</span>
+                  <span class="stitch-almoco-popover" role="tooltip">
+                    <strong>Almoço (1h)</strong>
+                    Desconta 01:00 entre Hora Início e Hora Fim. Ativado automaticamente aos sábados ou acima de 7h/dia.
+                  </span>
                 </label>
               </div>
             </div>
