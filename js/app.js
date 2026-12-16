@@ -3766,11 +3766,20 @@ document.addEventListener("DOMContentLoaded", () => {
         if (hd && duracao) hd.value = duracao;
         const ad = document.getElementById("aulasPorDia");
         const ha = document.getElementById("horasPorAula");
-        if (ad && duracao) {
+        if (duracao) {
           const durMin = timeToMinutes(duracao);
-          const minAula = (ha && isValidTimeFormat(ha.value)) ? timeToMinutes(ha.value) : 60;
-          if (durMin > 0 && minAula > 0) {
-            ad.value = String(Math.max(1, Math.round(durMin / minAula)));
+          if (durMin > 0) {
+            let minAula = 60;
+            if (durMin % 60 === 0) {
+              minAula = 60;
+            } else if (durMin % 55 === 0) {
+              minAula = 55;
+            } else if (durMin % 50 === 0) {
+              minAula = 50;
+            }
+            if (ha) ha.value = minutesToHHMM(minAula);
+            if (ad) ad.value = String(Math.max(1, Math.round(durMin / minAula)));
+            applyAutoAlmocoRule(durMin);
           }
         }
         updatePreview(true);

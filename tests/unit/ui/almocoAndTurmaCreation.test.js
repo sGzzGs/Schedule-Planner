@@ -144,4 +144,34 @@ describe("SCO63-d: Almoço, Cálculos de Aulas/Dia e Criação de Novas Turmas",
     expect(document.querySelector('.day-btn[data-day="1"]').classList.contains("active")).toBe(false);
     expect(window.CompState.alunos).toEqual([]);
   });
+
+  it("5. Deve atualizar Horas/Aula e Aulas/Dia automaticamente ao trocar o horário pré-definido", () => {
+    const presetSel = document.getElementById("horarioPresetSelect");
+    const ha = document.getElementById("horasPorAula");
+    const ad = document.getElementById("aulasPorDia");
+    const hd = document.getElementById("horasPorDia");
+    const almoco = document.getElementById("almocoCheck");
+
+    // 18:20 - 22:00 (03:40) -> 00:55 e 4 aulas
+    presetSel.value = "18:20|22:00|Noite|03:40";
+    presetSel.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(hd.value).toBe("03:40");
+    expect(ha.value).toBe("00:55");
+    expect(ad.value).toBe("4");
+
+    // 08:00 - 12:00 (04:00) -> 01:00 e 4 aulas
+    presetSel.value = "08:00|12:00|Manhã|04:00";
+    presetSel.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(hd.value).toBe("04:00");
+    expect(ha.value).toBe("01:00");
+    expect(ad.value).toBe("4");
+
+    // 08:00 - 16:20 (07:20) -> 00:55, 8 aulas e almoço ativo
+    presetSel.value = "08:00|16:20|Sábado|07:20";
+    presetSel.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(hd.value).toBe("07:20");
+    expect(ha.value).toBe("00:55");
+    expect(ad.value).toBe("8");
+    expect(almoco.checked).toBe(true);
+  });
 });
