@@ -10,6 +10,22 @@
    ========================================================================== */
 /* Tokens --stitch-* definidos por tema em css/style.css */
 
+:root {
+  --popover-hover-delay: 0.4s;
+  --popover-exit-delay: 0s;
+  --popover-enter-duration: 0.28s;
+  --popover-exit-duration: 0.14s;
+  --popover-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --popover-hover-delay: 0s;
+    --popover-enter-duration: 0.01ms;
+    --popover-exit-duration: 0.01ms;
+  }
+}
+
 /* ==========================================================================
    TOPBAR 1:1 STITCH
    ========================================================================== */
@@ -407,7 +423,13 @@
   word-wrap: break-word;
   overflow-wrap: break-word;
   pointer-events: none;
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity var(--popover-exit-duration) ease var(--popover-exit-delay),
+    transform var(--popover-exit-duration) ease var(--popover-exit-delay),
+    visibility 0s linear var(--popover-exit-duration);
   z-index: 1300;
 }
 
@@ -423,7 +445,13 @@
 
 .stitch-dropdown-action-wrap:hover .stitch-dropdown-action-popover,
 .stitch-dropdown-action-wrap:focus-within .stitch-dropdown-action-popover {
-  display: block;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition:
+    opacity var(--popover-enter-duration) var(--popover-ease) var(--popover-hover-delay),
+    transform var(--popover-enter-duration) var(--popover-ease) var(--popover-hover-delay),
+    visibility 0s linear var(--popover-hover-delay);
 }
 }
 
@@ -778,7 +806,6 @@
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
-  transform: translateX(-50%);
   width: 210px;
   padding: 8px 10px;
   background-color: #FFFFFF;
@@ -791,7 +818,13 @@
   line-height: 1.4;
   white-space: normal;
   pointer-events: none;
-  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity var(--popover-exit-duration) ease var(--popover-exit-delay),
+    transform var(--popover-exit-duration) ease var(--popover-exit-delay),
+    visibility 0s linear var(--popover-exit-duration);
   z-index: 1300;
 }
 
@@ -807,7 +840,13 @@
 
 #tab-cronograma .stitch-almoco-check-wrap:hover .stitch-almoco-popover,
 #tab-cronograma .stitch-almoco-check-wrap:focus-within .stitch-almoco-popover {
-  display: block;
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition:
+    opacity var(--popover-enter-duration) var(--popover-ease) var(--popover-hover-delay),
+    transform var(--popover-enter-duration) var(--popover-ease) var(--popover-hover-delay),
+    visibility 0s linear var(--popover-hover-delay);
 }
 
 #tab-cronograma .stitch-total-pill {
@@ -1412,7 +1451,10 @@
   opacity: 0;
   visibility: hidden;
   transform: translateY(-4px) scale(0.96);
-  transition: opacity 0.1s ease-out, transform 0.12s steps(4, end), visibility 0.1s ease-out;
+  transition:
+    opacity var(--popover-exit-duration) ease var(--popover-exit-delay),
+    transform var(--popover-exit-duration) ease var(--popover-exit-delay),
+    visibility 0s linear var(--popover-exit-duration);
   text-align: left;
   white-space: normal;
 }
@@ -1454,6 +1496,10 @@
   visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
+  transition:
+    opacity var(--popover-enter-duration) var(--popover-ease) var(--popover-hover-delay),
+    transform var(--popover-enter-duration) var(--popover-ease) var(--popover-hover-delay),
+    visibility 0s linear var(--popover-hover-delay);
 }
 
 .pixel-balloon-wrap.is-balloon-dismissed .pixel-balloon {
