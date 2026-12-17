@@ -695,6 +695,9 @@ function compSincronizarAbaMae() {
 
   CompState.diasLetivos = Array.from(new Set(diasAtivos)).sort();
 
+  // Reconcilia faltas armazenadas com a carga horária atual de cada dia letivo ativo
+  compReconciliarFaltasComCargaHoraria(true);
+
   // ========================================================================
   // RETENÇÃO DE FREQUÊNCIAS (GHOST DAYS - SCO57-d):
   // Nenhuma falta ou presença é purgada ao alterar o cronograma ou data inicial.
@@ -896,8 +899,77 @@ function compMostrarToast(titulo, mensagem, tipo = 'success') {
 window.compMostrarToast = compMostrarToast;
 
 /**
+ * Normaliza o valor de horas-falta de um dia específico, garantindo que em dias letivos ativos
+ * a falta jamais ultrapasse a carga horária real da aula naquele dia (compObterHorasAula).
+ * Dias fantasmas (ausentes de CompState.aulasMap) preservam seu valor original.
+ *
+ * @param {number|string} rawVal
+ * @param {string} isoDate
+ * @returns {number}
+ */
+function compNormalizarFaltaDia(rawVal, isoDate) {
+  const num = Number(rawVal) || 0;
+  if (num <= 0) return 0;
+
+  let minVal = Math.round(num * 60);
+  if (minVal <= 0) return 0;
+
+  if (isoDate && CompState.aulasMap && CompState.aulasMap.has(isoDate)) {
+    const horasAula = compObterHorasAula(isoDate);
+    const minAula = Math.round(horasAula * 60);
+    if (minAula > 0 && minVal > minAula) {
+      minVal = minAula;
+    }
+  }
+
+  return minVal / 60;
+}
+
+/**
+ * Reconcilia faltas já salvas em CompState.faltasPorAluno com a carga horária atual
+ * de cada dia letivo ativo, evitando que alterações de carga diária (ex: 3h40 -> 3h00)
+ * mantenham faltas antigas acima do limite da aula.
+ *
+ * @param {boolean} [persistir=true]
+ * @returns {boolean} True se alguma falta foi ajustada.
+ */
+function compReconciliarFaltasComCargaHoraria(persistir = true) {
+  if (!CompState.faltasPorAluno || !CompState.aulasMap || CompState.aulasMap.size === 0) {
+    return false;
+  }
+
+  let alterado = false;
+  for (const aluno of Object.keys(CompState.faltasPorAluno)) {
+    const faltasAluno = CompState.faltasPorAluno[aluno];
+    if (!faltasAluno || typeof faltasAluno !== 'object') continue;
+
+    for (const isoDate of Object.keys(faltasAluno)) {
+      if (!CompState.aulasMap.has(isoDate)) continue;
+      const rawVal = Number(faltasAluno[isoDate]) || 0;
+      if (rawVal <= 0) continue;
+
+      const normalizado = compNormalizarFaltaDia(rawVal, isoDate);
+      if (Math.round(rawVal * 60) !== Math.round(normalizado * 60)) {
+        faltasAluno[isoDate] = normalizado;
+        alterado = true;
+      }
+    }
+  }
+
+  if (alterado && persistir && !CompState.modoTesteAtivo) {
+    const isTypingCodigoTurma = (typeof document !== 'undefined' && document.activeElement?.id === 'codigoTurma');
+    if (!isTypingCodigoTurma && typeof compSalvarTurmaAtualStorage === 'function') {
+      compSalvarTurmaAtualStorage();
+    }
+  }
+
+  return alterado;
+}
+
+/**
  * Soma horas de falta convertendo cada registro para minutos inteiros antes de totalizar.
- * Evita desvios de arredondamento (ex: 3.67 * 3 = 11.01 -> 11h01) vindos de precisão decimal limitada.
+ * Evita desvios de arredondamento (ex: 3.67 * 3 = 11.01 -> 11h01) e garante que nenhum
+ * dia letivo ativo ultrapasse sua carga horária real.
  * @param {string[]} dias
  * @param {Record<string, number>} faltasMap
  * @returns {number}
@@ -906,7 +978,7 @@ function compSomarHorasPorMinuto(dias, faltasMap) {
   if (!faltasMap || !Array.isArray(dias)) return 0;
   let totalMin = 0;
   for (const d of dias) {
-    const val = Number(faltasMap[d]) || 0;
+    const val = compNormalizarFaltaDia(faltasMap[d], d);
     if (val > 0) {
       totalMin += Math.round(val * 60);
     }
@@ -1304,7 +1376,7 @@ function compCarregarFaltasRegistradasModal() {
 
   const linhas = [];
   diasComFalta.forEach(isoDate => {
-    const chFalta = Number(faltasObj[isoDate]) || 0;
+    const chFalta = compNormalizarFaltaDia(faltasObj[isoDate], isoDate);
     const chStr = compFormatarHorasDecimais(chFalta);
     const conteudoAula = (CompState.conteudoProgramaticoPorDia && CompState.conteudoProgramaticoPorDia[isoDate]) || '';
     linhas.push({
@@ -1353,7 +1425,7 @@ function compAbrirDropdownFaltas(idx, inputEl, evt) {
   } else {
     listEl.innerHTML = '';
     diasComFalta.forEach(isoDate => {
-      const horas = Number(faltasObj[isoDate]) || 0;
+      const horas = compNormalizarFaltaDia(faltasObj[isoDate], isoDate);
       const horasStr = compFormatarHorasDecimais(horas);
       const dataBr = compIsoToDDMMAAAA(isoDate);
       const diaSem = compObterDiaSemanaAbrev(isoDate);
@@ -3851,7 +3923,7 @@ function compAbrirModalPersonalizarFalta(aluno, isoDate) {
   if (!modal) return;
 
   const horasAula = compObterHorasAula(isoDate);
-  const faltasAluno = (CompState.faltasPorAluno[aluno] || {})[isoDate] || 0;
+  const faltasAluno = compNormalizarFaltaDia((CompState.faltasPorAluno[aluno] || {})[isoDate], isoDate);
   const obsAluno = (CompState.observacoesPorDia[aluno] || {})[isoDate] || '';
 
   _modalAulaAtiva = {
@@ -3969,7 +4041,7 @@ function compToggleFlipFalta(aluno, isoDate) {
     CompState.faltasPorAluno[aluno] = {};
   }
 
-  const faltaAtual = Number(CompState.faltasPorAluno[aluno][isoDate]) || 0;
+  const faltaAtual = compNormalizarFaltaDia(CompState.faltasPorAluno[aluno][isoDate], isoDate);
 
   let novaFalta = 0;
   if (faltaAtual === 0) {
@@ -4338,7 +4410,7 @@ function compRenderizarModoCalendario(aluno, dias, chTotal) {
   dias.forEach((isoDate, idx) => {
     const aula = CompState.aulasMap.get(isoDate);
     const horasAula = compObterHorasAula(isoDate);
-    const faltaVal = Number(faltas[isoDate]) || 0;
+    const faltaVal = compNormalizarFaltaDia(faltas[isoDate], isoDate);
     const obs = (CompState.observacoesPorDia[aluno] || {})[isoDate] || '';
 
     const isAposEvasao = isEvadido && (isoDate >= dataEvasaoIso);
@@ -4672,7 +4744,7 @@ function compRenderizarModoTabela(alunos, dias, chTotal) {
 
     const faltasCells = dias.map(isoDate => {
       const isGhost = compIsDiaFantasma(isoDate);
-      const val = Number(faltas[isoDate]) || 0;
+      const val = isGhost ? (Number(faltas[isoDate]) || 0) : compNormalizarFaltaDia(faltas[isoDate], isoDate);
       const isFalta = val > 0;
       const horasAula = isGhost ? (val || 4) : compObterHorasAula(isoDate);
       const isParcial = isFalta && (val < horasAula);
@@ -5640,12 +5712,13 @@ function compGerarRelatorio() {
   } else {
     for (const al of CompState.alunos) {
       const faltas = CompState.faltasPorAluno[al] || {};
-      let total = 0;
-      for (const d of CompState.diasLetivos) total += Number(faltas[d]) || 0;
+      const total = compSomarHorasPorMinuto(CompState.diasLetivos, faltas);
 
       md += `### ${al}\n`;
       md += `**Total horas-falta:** ${total}h\n\n`;
-      const entries = Object.entries(faltas).filter(([d, q]) => (Number(q) || 0) > 0 && CompState.diasLetivos.includes(d));
+      const entries = Object.entries(faltas)
+        .map(([d, q]) => [d, compNormalizarFaltaDia(q, d)])
+        .filter(([d, q]) => q > 0 && CompState.diasLetivos.includes(d));
       if (entries.length > 0) {
         md += `| Dia | Horas-Falta |\n|---|---|\n`;
         entries.forEach(([d, q]) => {
@@ -6728,6 +6801,8 @@ window.compAlternarSubViewDiario = compAlternarSubViewDiario;
 window.compCalcularFrequenciaAteHoje = compCalcularFrequenciaAteHoje;
 window.compObterStatusFlagAluno = compObterStatusFlagAluno;
 window.compCalcularValoresVariaveis = compCalcularValoresVariaveis;
+window.compNormalizarFaltaDia = compNormalizarFaltaDia;
+window.compReconciliarFaltasComCargaHoraria = compReconciliarFaltasComCargaHoraria;
 window.compObterFaltasAteHoje = compObterFaltasAteHoje;
 window.compFormatarHorasParaHHMM = compFormatarHorasParaHHMM;
 window.CompState = CompState;
