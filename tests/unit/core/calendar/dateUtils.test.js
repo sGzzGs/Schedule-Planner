@@ -30,9 +30,15 @@ describe("core/calendar/dateUtils.js - Utilitários de Data e Tempo", () => {
     expect(isoToDDMMAAAA("")).toBe("");
   });
 
-  it("deve fazer parse de entradas nos formatos BR e ISO", () => {
+  it("deve fazer parse de entradas nos formatos BR, ISO e compactos", () => {
+    const currentYear = String(new Date().getFullYear());
     expect(parseDateInputToISO("05/04/2026")).toBe("2026-04-05");
     expect(parseDateInputToISO("2026-04-05")).toBe("2026-04-05");
+    expect(parseDateInputToISO("14/12")).toBe(`${currentYear}-12-14`);
+    expect(parseDateInputToISO("1412")).toBe(`${currentYear}-12-14`);
+    expect(parseDateInputToISO("141226")).toBe("2026-12-14");
+    expect(parseDateInputToISO("14122026")).toBe("2026-12-14");
+    expect(parseDateInputToISO("31/02/2026")).toBeNull();
     expect(parseDateInputToISO("invalido")).toBeNull();
   });
 

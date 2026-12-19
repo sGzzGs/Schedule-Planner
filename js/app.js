@@ -694,25 +694,55 @@ function parseCargaHorariaToMinutes(val) {
   return Math.round(num * 60);
 }
 
-// Utilitário para interpretar datas nos formatos dd/mm/aaaa ou aaaa-mm-dd
+// Utilitário para interpretar datas nos formatos dd/mm/aaaa, dd/mm/aa, dd/mm, ddmm, ddmmyy, ddmmyyyy ou aaaa-mm-dd
 function parseDateInputToISO(str) {
   if (!str) return null;
   const s = str.trim();
+  const currentYear = String(new Date().getFullYear());
+
+  const buildValidISO = (ano, mes, dia) => {
+    const y = Number(ano);
+    const m = Number(mes);
+    const d = Number(dia);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const check = new Date(y, m - 1, d, 12, 0, 0);
+    if (check.getFullYear() !== y || check.getMonth() !== m - 1 || check.getDate() !== d) {
+      return null;
+    }
+    return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  };
+
   // Formato dd/mm/aaaa ou d/m/aaaa
   const dmyMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
   if (dmyMatch) {
-    const dia = dmyMatch[1].padStart(2, "0");
-    const mes = dmyMatch[2].padStart(2, "0");
-    const ano = dmyMatch[3];
-    return `${ano}-${mes}-${dia}`;
+    return buildValidISO(dmyMatch[3], dmyMatch[2], dmyMatch[1]);
+  }
+  // Formato dd/mm/aa ou d/m/aa
+  const dmy2Match = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/);
+  if (dmy2Match) {
+    return buildValidISO(`20${dmy2Match[3]}`, dmy2Match[2], dmy2Match[1]);
+  }
+  // Formato dd/mm ou d/m (usa ano vigente)
+  const dmMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+  if (dmMatch) {
+    return buildValidISO(currentYear, dmMatch[2], dmMatch[1]);
   }
   // Formato aaaa-mm-dd
   const ymdMatch = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
   if (ymdMatch) {
-    const ano = ymdMatch[1];
-    const mes = ymdMatch[2].padStart(2, "0");
-    const dia = ymdMatch[3].padStart(2, "0");
-    return `${ano}-${mes}-${dia}`;
+    return buildValidISO(ymdMatch[1], ymdMatch[2], ymdMatch[3]);
+  }
+  // Formato compacto ddmmyyyy (8 dígitos)
+  if (/^\d{8}$/.test(s)) {
+    return buildValidISO(s.slice(4, 8), s.slice(2, 4), s.slice(0, 2));
+  }
+  // Formato compacto ddmmyy (6 dígitos)
+  if (/^\d{6}$/.test(s)) {
+    return buildValidISO(`20${s.slice(4, 6)}`, s.slice(2, 4), s.slice(0, 2));
+  }
+  // Formato compacto ddmm (4 dígitos, usa ano vigente)
+  if (/^\d{4}$/.test(s)) {
+    return buildValidISO(currentYear, s.slice(2, 4), s.slice(0, 2));
   }
   return null;
 }
@@ -4265,14 +4295,14 @@ function addManualDateRule(action) {
 
   const rawValue = input.value.trim();
   if (!rawValue) {
-    alert("Digite ou cole uma data (ex: 15/04/2026 ou 2026-04-15) para ajustar manualmente.");
+    alert("Digite ou cole uma data (ex: 14/12, 1412, 141226, 14122026 ou 14/12/2026) para ajustar manualmente.");
     input.focus();
     return;
   }
 
   const isoDate = parseDateInputToISO(rawValue);
   if (!isoDate) {
-    alert("Formato de data inválido! Por favor use dd/mm/aaaa ou aaaa-mm-dd.");
+    alert("Formato de data inválido! Use ex: 14/12, 1412, 141226, 14122026, dd/mm/aaaa ou aaaa-mm-dd.");
     input.focus();
     return;
   }

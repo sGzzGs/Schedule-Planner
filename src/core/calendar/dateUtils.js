@@ -63,26 +63,52 @@ export function isoToDDMMAAAA(isoStr) {
 }
 
 /**
- * Analisa uma entrada de data nos formatos DD/MM/AAAA ou YYYY-MM-DD para YYYY-MM-DD.
+ * Analisa uma entrada de data nos formatos DD/MM/AAAA, DD/MM/AA, DD/MM, DDMM, DDMMYY, DDMMYYYY ou YYYY-MM-DD para YYYY-MM-DD.
+ * Quando o ano não é informado, utiliza o ano vigente.
  * @param {string} str
  * @returns {string|null}
  */
 export function parseDateInputToISO(str) {
   if (!str || typeof str !== "string") return null;
   const s = str.trim();
+  const currentYear = String(new Date().getFullYear());
+
+  const buildValidISO = (ano, mes, dia) => {
+    const y = Number(ano);
+    const m = Number(mes);
+    const d = Number(dia);
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const check = new Date(y, m - 1, d, 12, 0, 0);
+    if (check.getFullYear() !== y || check.getMonth() !== m - 1 || check.getDate() !== d) {
+      return null;
+    }
+    return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  };
+
   const dmyMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
   if (dmyMatch) {
-    const dia = dmyMatch[1].padStart(2, "0");
-    const mes = dmyMatch[2].padStart(2, "0");
-    const ano = dmyMatch[3];
-    return `${ano}-${mes}-${dia}`;
+    return buildValidISO(dmyMatch[3], dmyMatch[2], dmyMatch[1]);
+  }
+  const dmy2Match = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2})$/);
+  if (dmy2Match) {
+    return buildValidISO(`20${dmy2Match[3]}`, dmy2Match[2], dmy2Match[1]);
+  }
+  const dmMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
+  if (dmMatch) {
+    return buildValidISO(currentYear, dmMatch[2], dmMatch[1]);
   }
   const ymdMatch = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
   if (ymdMatch) {
-    const ano = ymdMatch[1];
-    const mes = ymdMatch[2].padStart(2, "0");
-    const dia = ymdMatch[3].padStart(2, "0");
-    return `${ano}-${mes}-${dia}`;
+    return buildValidISO(ymdMatch[1], ymdMatch[2], ymdMatch[3]);
+  }
+  if (/^\d{8}$/.test(s)) {
+    return buildValidISO(s.slice(4, 8), s.slice(2, 4), s.slice(0, 2));
+  }
+  if (/^\d{6}$/.test(s)) {
+    return buildValidISO(`20${s.slice(4, 6)}`, s.slice(2, 4), s.slice(0, 2));
+  }
+  if (/^\d{4}$/.test(s)) {
+    return buildValidISO(currentYear, s.slice(2, 4), s.slice(0, 2));
   }
   return null;
 }
